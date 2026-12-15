@@ -1,4 +1,4 @@
-北京银河,#genre#
+﻿北京银河,#genre#
 CCTV1,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8
 CCTV2,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8
 CCTV3,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8
@@ -334,7 +334,7 @@ CETV4,http://hlsztemgsplive.miguvideo.com:8080/migu/kailu/cetv4/50/20240709/inde
 环球旅游,http://hlsztemgsplive.miguvideo.com:8080/migu/kailu/hqly/50/20250915/index.m3u8?msisdn=2026121512025815941ed094af4b6b9cca3d1a8a9afabb&mdspid=&spid=600697&netType=0&sid=5910022200&pid=2028597139&timestamp=20261215120258&Channel_ID=0116_2600000900-99000-201600010010027&ProgramID=958475356&ParentNodeID=-99&assertID=5910022200&client_ip=218.28.233.106&SecurityKey=20261215120258&promotionId=&mvid=5900006723&mcid=500020&playurlVersion=ZQ-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&encrypt=008aed401cb2963c9312332d67970dac
 梨园频道,http://hlsztemgsplive.miguvideo.com:8080/migu/kailu/ydcmc/50/20251225/index.m3u8?msisdn=20261215120258bcebe588b4404818a5cadc890a8d7894&mdspid=&spid=600697&netType=0&sid=5910022344&pid=2028597139&timestamp=20261215120258&Channel_ID=0116_2600000900-99000-201600010010027&ProgramID=961930369&ParentNodeID=-99&assertID=5910022344&client_ip=218.28.233.106&SecurityKey=20261215120258&promotionId=&mvid=5900006785&mcid=500020&playurlVersion=ZQ-A1-9.12.1-RELEASE&userid=&jmhm=&videocodec=h264&appCode=miguvideo_android&bean=mgspad&tid=android&conFee=0&encrypt=0a4166fb0c348afcc68f11e45508c350
 
-????央卫视频道?,#genre#
+央卫视频道1,#genre#
 CCTV1,http://124.88.73.78:8901/CCTV-1综合?cors
 CCTV2,http://124.88.73.78:8901/CCTV-2财经?cors
 CCTV3,http://124.88.73.78:8901/CCTV-3综艺?cors
@@ -393,7 +393,7 @@ CGTN纪录,http://124.88.73.78:8901/CGTN-纪实高清?cors
 中华特产,http://124.88.73.78:8901/中华特产?cors
 优优宝贝,http://124.88.73.78:8901/优优宝贝?cors
 
-????央卫视频道?,#genre#
+央卫视频道2,#genre#
 CCTV1综合,http://8.137.121.66:20241/608807420
 CCTV2财经,http://8.137.121.66:20241/631780532
 CCTV3综艺,http://8.137.121.66:20241/624878271
