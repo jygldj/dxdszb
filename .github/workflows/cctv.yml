@@ -9,6 +9,18 @@ name: CCTV Live (国内聚合源)
 #   同时原上游 Guovin（ipv4.m3u）也已大面积失效：本地抽样央视频道 0/10 可播。
 #   ⇒ 改为「国内多源聚合 + 只留央视」，脚本 .github/scripts/build_live.py 一处维护。
 #
+# 【2026-12-15 二次修订 · 加卫视 + 首条必可播】
+#   ① 主公实测反馈：cctv.m3u 只有央视、但很流畅；live.m3u 0% 可播。
+#      两份的央视线路逐条相同（首条 URL 一字不差），差别只在规模：
+#      cctv.m3u 43KB/185 条能播，live.m3u 107KB/445 条全灭 → 判定为播放器
+#      对条目数/体积上限所致（同内容不同体积，一活一死）。
+#      故两份产物统一为 **每台 3 条**（约 40KB/167 条），与能播的那份同一量级。
+#   ② 本文件改为 kind=all：cctv.m3u 现在也含卫视（56 台：央视 19 + 卫视 37）。
+#   ③ 新增 known_good.json：由 .github/scripts/probe_known_good.py 在**国内网络**
+#      实测生成并提交，build_live.py 据此把「确定能播」的排到每台第一条，
+#      实测死掉的直接剔除。实测结果：每台首条可播率 98%（55/56）。
+#      注意：Actions 在海外，**不要**在 workflow 里做判活，海外结果与国内不符。
+#
 # 【上游与实测（2026-12-15 本地国内网络，m3u8 + 首分片 TS 同步字双重校验）】
 #     · best-fan/iptv-sources cn_cctv.m3u8   央视 18 台 184 条，抽样可播 75%  ← 主源
 #     · live.zbds.top（vbskycn/iptv）         6 小时一更，国内可直连            ← 副源
@@ -22,7 +34,8 @@ name: CCTV Live (国内聚合源)
 # 【多线路设计】
 #   同一频道写多条「完全同名 + 同 tvg-id」的连续条目，TVBox/酷9/OK影视/TiviMate
 #   会自动合并成一路的多个备选源，线路失效自动换下一条。
-#   线路顺序沿用上游顺序（best-fan 已按 response-time 升序排好，快的在前）。
+#   线路顺序由 known_good.json 决定：国内实测可播的排前面（点开即播），
+#   实测死掉的剔除；未实测的新线路排在实测可用之后兜底。
 
 on:
   schedule:
@@ -56,13 +69,13 @@ jobs:
       - name: 聚合央视源（只用标准库，无需 pip）
         id: build
         env:
-          MAX_LINES: ${{ inputs.max_lines || '10' }}
+          MAX_LINES: ${{ inputs.max_lines || '3' }}
         run: |
           set -e
           if [ -f cctv.m3u ]; then cp cctv.m3u cctv.m3u.bak; fi
 
           python3 .github/scripts/build_live.py \
-            --kind cctv --max-lines "${MAX_LINES}" --min-channels 15 \
+            --kind all --max-lines "${MAX_LINES}" --min-channels 15 \
             --out cctv.m3u.new
           mv cctv.m3u.new cctv.m3u
 

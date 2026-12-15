@@ -7,13 +7,18 @@
 > **2026-12-15 换源**：`live.m3u` 与 `cctv.m3u` 的上游全部作废重建（Guovin 聚合源大面积失效、
 > 自建央视频签名在 Actions 海外 IP 上签出的 token 国内一律 403）。现改为**国内多源聚合 + 只留央视/卫视**，
 > 详见 [直播源](#直播源)。旧版源与 README 备份在维护者本地 `_archive/dxdszb-workflows-20261215/`。
+>
+> **2026-12-15 二次修订**：实测反馈 `cctv.m3u` 只有央视但流畅、`live.m3u` 可播率 0%。排查结论是
+> **两份的央视线路首条 URL 一字不差**，差别只在规模（43KB/185 条 能播 vs 107KB/445 条 全灭）
+> → 播放器对条目数/体积有上限。现两份统一为**每台 3 条（40KB / 167 条 / 56 台）**，
+> 并新增 `known_good.json`（国内实测）把可播线路排到每台第一条。见 [首条必可播](#首条必可播known_goodjson)。
 
 ## 线路总表
 
 | 文件 | CDN 地址 | 内容 | 来源 / 更新方式 |
 |---|---|---|---|
-| `live.m3u` | https://dxdszb.pages.dev/live.m3u | **国内央视 19 台 + 卫视 37 台**，56 台 / 445 条线路 | Actions 每 6 小时聚合（`sync.yml`） |
-| `cctv.m3u` | https://dxdszb.pages.dev/cctv.m3u | **央视专版** 19 台 / 185 条线路，每台最多 10 条备选 | Actions 每 4 小时聚合（`cctv.yml`） |
+| `live.m3u` | https://dxdszb.pages.dev/live.m3u | **央视 19 台 + 卫视 37 台**，56 台 / 167 条（每台 3 条） | Actions 每 6 小时聚合（`sync.yml`） |
+| `cctv.m3u` | https://dxdszb.pages.dev/cctv.m3u | **同 `live.m3u`（央视 + 卫视）**，56 台 / 167 条（每台 3 条） | Actions 每 4 小时聚合（`cctv.yml`） |
 | `dxds.txt` | https://dxdszb.pages.dev/dxds.txt | 「日后」聚合直播源（txt，`#genre#` 分组） | 人工维护，UTF-8 无 BOM / CRLF |
 | `radio.m3u` | https://dxdszb.pages.dev/radio.m3u | 广播电台直播列表（EPG 指向 `radio.gz`） | 人工维护 |
 | `jiuyue/api.json` | https://dxdszb.pages.dev/jiuyue/api.json | TVBox 九月接口（点播 + 直播，含 `py/` `js/` `jar/`） | 人工维护，改后 push 生效 |
@@ -26,7 +31,9 @@
 
 `live.m3u` 与 `cctv.m3u` **只保留两组**：`央视频道`、`卫视频道`。
 地方台、港澳台、付费、轮播、体育、音乐等分组一律丢弃；福建卫视按东南卫视归并（同一台）。
-`live.m3u` = 央视 + 卫视；`cctv.m3u` = 只央视、每台备选更多。
+**`live.m3u` 与 `cctv.m3u` 现在内容相同**（同一份 56 台产物，md5 一致）。
+`cctv.m3u` 保留只是因为 APK / TVBox / 已有播放器列表里引用的是这个地址，不必改配置；
+新接入直接用 `live.m3u` 即可。每台固定 3 条备选（体积与「能流畅播放」的那版同一量级）。
 
 ### 上游源（2026-12-15 实测筛选，本机国内网络，m3u8 + 首分片 TS 同步字双校验）
 
@@ -44,21 +51,38 @@ Collect-IPTV / HerbertHe / fanmingming（路径已 404）。
 
 ### 实测效果（同机同网，2026-12-15）
 
-| 文件 | 换源前 | 换源后 |
-|---|---|---|
-| `live.m3u` 央视 | 0/10 可播 | 19 台中 18 台至少一条可播（首条可播 15） |
-| `live.m3u` 卫视 | 4/14 可播 | 37 台中 34 台至少一条可播（首条可播 25） |
-| `cctv.m3u` 央视 | 抽样全 403 | 19 台中 18 台至少一条可播 |
-| 每台备选线路 | 1–3 条 | 8–10 条 |
+| 阶段 | 央视 | 卫视 | 说明 |
+|---|---|---|---|
+| 换源前（Guovin） | 0/10 可播 | 4/14 可播 | 上游基本失效 |
+| 换源后（每台 8–10 条） | 每台首条仅 8/19 可播 | 每台首条仅 14/37 可播 | 线路多但首条常常是死的，点开就黑屏 |
+| **现版（每台 3 条 + 实测排序）** | **首条 17/19（89%）** | **首条 36/37（97%）** | 线路级 147/167（88%） |
 
-全量线路可播率 47–53% 属公网源常态，**首条可播率**才决定实际体验；
-每台 8–10 条同台备选由播放器自动换源兜底。
+关键认识：**播放器点开只播第一条**（能否自动换源取决于 App），所以「每台第一条是否可播」
+才是体感指标——这就是新增 `known_good.json` 的原因。
 
 ### 多线路机制
 
 同一频道写成多条**完全同名 + 同 `tvg-id`** 的连续条目（与仓内 `live.m3u` 惯例一致），
 TVBox / 酷9 / OK影视 / TiviMate 会合并为一路的多个备选源，坏线自动换下一条。
-线路顺序沿用上游顺序（best-fan 已按响应时间升序）。
+线路顺序由 `known_good.json` 决定：**国内实测可播的排最前**（点开即播），实测确认死掉的剔除，
+未经实测的新线路排在实测可用之后兜底。每台 3 条——够换两次源，又不至于把文件撑到播放器吃不下。
+
+### 首条必可播（known_good.json）
+
+```
+.github/scripts/probe_known_good.py   # 在国内网络实测每条线路（m3u8 + 首分片 TS 同步字）
+known_good.json                       # 实测结果，随仓库提交
+```
+
+`probe_known_good.py` **只在维护者本地（国内网络）跑**，不要放进 Actions：
+Actions 跑在海外（Azure），大量国内 IPTV 源按地域拒绝，海外测通/不通都不等于国内可播。
+
+刷新方法（改了上游或想重新体检时）：
+
+```bash
+python3 .github/scripts/probe_known_good.py --inputs cctv.m3u live.m3u     --out known_good.json --keep 3 --jobs 30
+# 然后提交 known_good.json，下次 Actions 运行即按新结果排序
+```
 
 ### `tvg-id` 与 EPG 对齐
 
@@ -70,8 +94,9 @@ TVBox / 酷9 / OK影视 / TiviMate 会合并为一路的多个备选源，坏线
 ### 已知缺口（如实记录）
 
 - **CCTV-4K / CCTV-8K**：所有候选源均无可用线路（4K 公网源稀缺），产物里没有这两台。
-- **CCTV-16 奥林匹克**：上游给 8 条，实测全不可用（多为移动内网源或已死代理），上游恢复即自动补回。
-- **三沙 / 农林 / 厦门卫视**：同理当时全灭，属小台。
+- **CCTV-16 奥林匹克**：上游给 8 条，实测全不可用（多为移动内网源或已死代理），产物里有台但无可用流，
+  上游恢复即自动补回。**农林卫视**首条偶尔不通（时灵时不灵），仍在台表内。
+- **三沙 / 厦门卫视**：曾全灭，现版已找到可用线路。
 - 运营商内网源（`*.chinamobile.com` 等）只在对应运营商网络可用，公网直连不通。
 
 ### 构建脚本
@@ -79,28 +104,27 @@ TVBox / 酷9 / OK影视 / TiviMate 会合并为一路的多个备选源，坏线
 所有聚合逻辑集中在 **`.github/scripts/build_live.py`**（只用 Python 标准库，无需 pip）：
 
 ```bash
-# 央视专版（每台最多 10 条）
-python3 .github/scripts/build_live.py --kind cctv --max-lines 10 --min-channels 15 --out cctv.m3u
-
-# 央视 + 卫视（每台最多 8 条）
-python3 .github/scripts/build_live.py --kind all  --max-lines 8  --min-channels 40 --out live.m3u
+# 央视 + 卫视（每台 3 条）——两个 workflow 现在都用这条
+python3 .github/scripts/build_live.py --kind all --max-lines 3 --min-channels 15 --out cctv.m3u
+python3 .github/scripts/build_live.py --kind all --max-lines 3 --min-channels 35 --out live.m3u
 ```
 
 脚本职责：多源下载合并 → 频道名归一化（`CCTV-1 (1080p)` / `cctv1hd` / `CCTV1 综合` 归为同一台）
 → 只留央视/卫视 → 同台多线路 → 输出 m3u。
-**只做结构校验，不做国内可播硬删**——Actions runner 在海外，海外测通/不通都不等于国内可播，
-硬删会误杀；质量交给上游排序 + 每台多备选。
+**只做结构校验，不做国内可播判活**——Actions runner 在海外，海外测通/不通都不等于国内可播，
+硬删会误杀。判活交给本地生成的 `known_good.json`（见 [首条必可播](#首条必可播known_goodjson)），
+脚本只负责按它**排序**，不联网探测。
 
 ## 自动运行
 
 | Workflow | cron（UTC） | 产物 | 说明 |
 |---|---|---|---|
 | `sync.yml` | `40 */6 * * *` | `live.m3u` | 每 6 小时；push 到 main 也触发（`paths-ignore` 排除产物自身，避免自触发死循环） |
-| `cctv.yml` | `17 */4 * * *` | `cctv.m3u` | 每 4 小时；主源日更、副源 6 小时更，4 小时足够跟得上 |
+| `cctv.yml` | `17 */4 * * *` | `cctv.m3u` | 每 4 小时；主源日更、副源 6 小时更，4 小时足够跟得上；现产出央视 + 卫视 |
 
 两个 workflow 共同的**失败保护**：
 
-- 脚本失败或频道数低于阈值（`cctv` 15 台 / `all` 40 台）→ **不写盘**，恢复上一份产物，工作流不红；
+- 脚本失败或频道数低于阈值（`cctv.yml` 15 台 / `sync.yml` 35 台）→ **不写盘**，恢复上一份产物，工作流不红；
 - 产物必须含 `#EXTM3U` 头，线路数过少同样回滚；
 - **仅内容变化时提交**，无变化不提交；
 - **提交信息切勿加 `[skip ci]`** —— Cloudflare Pages 会据此跳过构建，导致站点不更新（此前 `live.m3u` 曾因此不部署）；
@@ -113,8 +137,10 @@ python3 .github/scripts/build_live.py --kind all  --max-lines 8  --min-channels 
 .
 ├── .github/
 │   ├── workflows/sync.yml          # 聚合央视+卫视 → live.m3u
-│   ├── workflows/cctv.yml          # 聚合央视专版 → cctv.m3u
-│   └── scripts/build_live.py       # 两个 workflow 共用的聚合脚本
+│   ├── workflows/cctv.yml          # 聚合央视+卫视 → cctv.m3u（内容与 live.m3u 相同）
+│   └── scripts/
+│       ├── build_live.py           # 两个 workflow 共用的聚合脚本
+│       └── probe_known_good.py     # 国内网络实测 → known_good.json（本地跑，不进 Actions）
 ├── live.m3u                        # 央视 19 台 + 卫视 37 台
 ├── cctv.m3u                        # 央视专版
 ├── dxds.txt                        # 「日后」聚合直播源（人工维护）

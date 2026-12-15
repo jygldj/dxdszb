@@ -17,10 +17,17 @@
 
 用法
 ----
-  python3 build_live.py --kind cctv   --max-lines 8 --out ../cctv.m3u
-  python3 build_live.py --kind all    --max-lines 5 --out ../live.m3u
+  python3 build_live.py --kind cctv   --max-lines 3 --out ../cctv.m3u
+  python3 build_live.py --kind all    --max-lines 3 --out ../live.m3u
+
+known_good.json（可选，强烈建议）：
+  由 probe_known_good.py 在**国内网络**实测生成，列明每台「确定能播」的线路。
+  有它就把实测可播的排到第一条 —— 播放器点开即播，不再赌运气；实测确认死掉的
+  线路直接剔除。没有它也能跑（退回上游顺序），只是第一條可能不通。
 """
 import argparse
+import json
+import os
 import re
 import sys
 import time
@@ -181,6 +188,53 @@ def norm_key(name):
     return ''
 
 
+def load_known_good(path=None):
+    """读 known_good.json。缺失就返回 None（退回上游顺序）。"""
+    if path is None:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for cand in (os.path.join(here, '..', '..', 'known_good.json'),
+                     os.path.join(here, 'known_good.json'),
+                     'known_good.json'):
+            if os.path.exists(cand):
+                path = cand
+                break
+    if not path or not os.path.exists(path):
+        log('未找到 known_good.json，按上游顺序输出（首条可能不通）')
+        return None
+    try:
+        d = json.load(open(path, encoding='utf-8'))
+        log('已载入 known_good.json（实测于 %s）：%d 台有可用线路'
+            % (d.get('generated', '?'), len(d.get('channels', {}))))
+        return d
+    except Exception as e:
+        log('::warning::known_good.json 读取失败（%s），按上游顺序输出' % e)
+        return None
+
+
+def order_lines(items, tid, kg, max_lines):
+    """把实测可播的线路排前面，实测死掉的剔除，再按 max_lines 截断。
+
+    items: [(url, opt)]，上游顺序
+    kg:    known_good.json 内容；None 时原样返回（仅截断）
+    """
+    if not kg:
+        return items[:max_lines]
+    good = (kg.get('channels') or {}).get(tid) or []
+    dead = set(kg.get('dead') or [])
+    by_url = {}
+    for url, opt in items:
+        by_url.setdefault(url, opt)
+    # 1) 实测可播（按实测时延顺序）
+    out = [(u, by_url[u]) for u in good if u in by_url]
+    # 2) 其余未被判死的（保持上游顺序）
+    out += [(u, o) for u, o in items if u not in set(good) and u not in dead]
+    # 3) 该台实测全灭时，别把台删掉——退回原始顺序里第一条兜底
+    if not out and items:
+        out = items[:1]
+        log('  ⚠ %s 无实测可用线路，保留上游首条兜底' % tid)
+    return out[:max_lines]
+
+
 def build(kind, max_lines, min_channels, out_path):
     # 标准名索引
     cctv_meta = {row[0]: (row[1], row[2], row[3]) for row in CCTV_ORDER}
@@ -189,6 +243,7 @@ def build(kind, max_lines, min_channels, out_path):
     buckets = {}   # key -> [(url, opt)]
     order = []     # 首次出现的顺序（用于全量模式补台）
     seen_url = set()
+    kg = load_known_good()
 
     for src in SOURCES:
         log('下载上游：%s' % src)
@@ -213,8 +268,15 @@ def build(kind, max_lines, min_channels, out_path):
             if key not in buckets:
                 buckets[key] = []
                 order.append(key)
-            if len(buckets[key]) < max_lines:
-                buckets[key].append((e['url'], e['opt']))
+            buckets[key].append((e['url'], e['opt']))
+
+    # ---------- 按国内实测结果重排 ----------
+    kg_id = {row[0]: row[2] for row in CCTV_ORDER}      # 内部 key -> tvg-id
+    for w in WS_ORDER:
+        kg_id[w] = w
+    for key in list(buckets):
+        tid = kg_id.get(key, key)
+        buckets[key] = order_lines(buckets[key], tid, kg, max_lines)
 
     # ---------- 输出 ----------
     lines = ['#EXTM3U x-tvg-url="%s"' % EPG_URL]
@@ -263,7 +325,7 @@ def build(kind, max_lines, min_channels, out_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kind', choices=['cctv', 'all'], default='all')
-    ap.add_argument('--max-lines', type=int, default=5)
+    ap.add_argument('--max-lines', type=int, default=3)
     ap.add_argument('--min-channels', type=int, default=0)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()

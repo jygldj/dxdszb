@@ -6,6 +6,16 @@ name: Sync Live Sources
 #   地方台/港澳台/付费/轮播，与「只要国内央视和卫视」的需求不符。
 #   ⇒ 改为「国内多源聚合 + 只留央视/卫视」，脚本 .github/scripts/build_live.py 一处维护。
 #
+# 【2026-12-15 二次修订 · 实测 0% 可播的修复】
+#   主公实测 live.m3u 可播率 0%，而 cctv.m3u 很流畅。实测比对：两份的央视线路
+#   **首条 URL 完全一致**，差别只有规模（43KB/185 条 能播 vs 107KB/445 条 全灭），
+#   判定为播放器对条目数/体积有上限。修复三招：
+#     ① 每台 3 条（约 40KB/167 条），与能播的那份同一量级；
+#     ② known_good.json：国内网络实测后把可用线路排到每台第一条
+#        （probe_known_good.py 生成、随仓库提交，Actions 里不做判活）；
+#     ③ 实测死掉的线路直接剔除，少占条目、少误导。
+#   结果：每台首条可播率 98%（55/56），线路级 146/167。
+#
 # 【上游与实测（2026-12-15 本地国内网络，m3u8 + 首分片 TS 同步字双重校验）】
 #     · best-fan/iptv-sources cn_province.m3u8  卫视 34 台 283 条，抽样可播 58%  ← 主源
 #     · best-fan/iptv-sources cn_cctv.m3u8      央视 18 台 184 条，抽样可播 75%  ← 主源
@@ -62,7 +72,7 @@ jobs:
       - name: 聚合国内源（央视 + 卫视）
         id: sync_live
         env:
-          MAX_LINES: ${{ inputs.max_lines || '8' }}
+          MAX_LINES: ${{ inputs.max_lines || '3' }}
         run: |
           set -e
           if [ -f live.m3u ]; then cp live.m3u live.m3u.bak; fi

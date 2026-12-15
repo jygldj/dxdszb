@@ -1,0 +1,516 @@
+{
+ "generated": "2026-12-15T18:12",
+ "generator": "probe_known_good.py (国内网络实测)",
+ "channels": {
+  "CCTV1": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8",
+   "http://112.99.193.34:9901/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://221.7.175.154:8445/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV2": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8",
+   "http://113.195.172.192:1808/hls/159/index.m3u8",
+   "http://pull-hls-f11.douyincdn.com/media/stream-120582480369812140.m3u8?expire=1797583181&sign=21e31e7bff36f1183d49ed0048b6643d&exp_hrchy=w1&arch_hrchy=w1&major_anchor_level=common&t_id=037-2026121116394167776AAB5AEE3B592621-U1AuOM"
+  ],
+  "CCTV3": [
+   "http://61.138.99.166:1080/hls/3/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8",
+   "http://124.90.45.52:9901/tsfile/live/1015_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV4": [
+   "http://122.136.195.178:8085/hls/4/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV5": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8",
+   "https://piccpndali.v.myalicdn.com/audio/cctv5_2.m3u8",
+   "http://104.152.209.49:8181/720p/cctv5p.m3u8"
+  ],
+  "CCTV5+": [
+   "http://113.26.251.182:8009/hls/18/index.m3u8",
+   "http://120.238.94.82:9901/tsfile/live/1030_1.m3u8"
+  ],
+  "CCTV6": [
+   "http://124.90.45.52:9901/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://58.54.146.106:85/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://112.99.193.34:9901/tsfile/live/0006_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV7": [
+   "http://113.26.251.182:8009/hls/7/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8",
+   "http://124.90.45.52:9901/tsfile/live/0007_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV8": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-8-HQ/G_CCTV-8-HQ.m3u8",
+   "http://124.90.45.52:9901/tsfile/live/1018_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://221.7.175.154:8445/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV9": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-9-HQ/G_CCTV-9-HQ.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://58.54.146.106:85/tsfile/live/0009_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV10": [
+   "http://118.193.115.2:9901/tsfile/live/0010_1.m3u8?key=txiptv",
+   "http://222.223.41.27:8888/hls/10/index.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/1008_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV11": [
+   "http://222.223.41.27:8888/hls/11/index.m3u8",
+   "http://113.90.154.189:9901/tsfile/live/0011_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-11-HQ/G_CCTV-11-HQ.m3u8"
+  ],
+  "CCTV12": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-12-HQ/G_CCTV-12-HQ.m3u8",
+   "http://113.90.154.189:9901/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://221.7.175.154:8445/tsfile/live/1010_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "CCTV13": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "https://event.pull.hebtv.com/jishi/cp1.m3u8"
+  ],
+  "CCTV14": [
+   "http://222.223.41.27:8888/hls/14/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-14-HQ/G_CCTV-14-HQ.m3u8",
+   "https://event.pull.hebtv.com/jishi/cp2.m3u8"
+  ],
+  "CCTV15": [
+   "http://222.223.41.27:8888/hls/15/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-15-HQ/G_CCTV-15-HQ.m3u8",
+   "http://183.129.255.66:8480/hls/16/index.m3u8"
+  ],
+  "CCTV16": [],
+  "CCTV17": [
+   "http://218.104.239.114:9901/tsfile/live/0019_2.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://221.7.175.154:8445/tsfile/live/1009_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://122.136.195.178:8085/hls/17/index.m3u8"
+  ],
+  "CGTN": [
+   "http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8",
+   "http://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8"
+  ],
+  "北京卫视": [
+   "http://27.129.145.110:4433/hls/28/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_BEIJING-HQ/G_BEIJING-HQ.m3u8",
+   "http://120.237.39.10:9901/tsfile/live/1065_1.m3u8?key=txiptv&playlive=1&down=1"
+  ],
+  "天津卫视": [
+   "http://27.129.145.110:4433/hls/29/index.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://110.72.84.64:808/hls/20/index.m3u8"
+  ],
+  "河北卫视": [
+   "http://222.89.19.16:808/hls/42/index.m3u8",
+   "http://222.223.41.27:8888/hls/16/index.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/0117_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "山西卫视": [
+   "http://222.89.19.16:808/hls/56/index.m3u8",
+   "http://112.99.193.34:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://119.39.9.8:9901/tsfile/live/0118_1.m3u8"
+  ],
+  "内蒙古卫视": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_NEIMENGGU/G_NEIMENGGU.m3u8",
+   "http://59.39.89.130:60901/tsfile/live/0125_21.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://218.13.170.98:9901/tsfile/live/0109_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "辽宁卫视": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_LIAONING-HQ/G_LIAONING-HQ.m3u8",
+   "http://218.104.239.114:9901/tsfile/live/0121_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "吉林卫视": [
+   "http://49.87.154.246:85/tsfile/live/0116_1.m3u8?key=txiptv",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JILIN-HQ/G_JILIN-HQ.m3u8"
+  ],
+  "黑龙江卫视": [
+   "http://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8",
+   "http://124.90.45.52:9901/tsfile/live/0143_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://112.99.193.34:9901/tsfile/live/0143_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "东方卫视": [
+   "http://222.90.21.30:9901/hls/20/index.m3u8",
+   "http://bp-resource-dfl.bestv.cn/155/3/video.m3u8",
+   "https://bp-resource-dfl.bestv.cn/148/3/video.m3u8"
+  ],
+  "江苏卫视": [
+   "https://stream2.jlntv.cn/sytv/sd/live.m3u8",
+   "http://219.147.245.238:25480/newlive/live/hls/101/live.m3u8"
+  ],
+  "浙江卫视": [
+   "http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8",
+   "http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8",
+   "https://iptv.catvod.com/catvod.php?id=zjws"
+  ],
+  "安徽卫视": [
+   "http://222.89.19.16:808/hls/90/index.m3u8"
+  ],
+  "东南卫视": [
+   "http://124.90.45.52:9901/tsfile/live/0137_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://live.zohi.tv/video/s10001-fztv-3/index.m3u8",
+   "https://iptv.catvod.com/catvod.php?id=dnws"
+  ],
+  "江西卫视": [
+   "http://222.89.19.16:808/hls/43/index.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JIANGXI-HQ/G_JIANGXI-HQ.m3u8"
+  ],
+  "山东卫视": [
+   "http://27.129.145.110:4433/hls/31/index.m3u8",
+   "http://124.90.45.52:9901/tsfile/live/0131_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://l.cztvcloud.com/channels/lantian/SXshengzhou1/720p.m3u8"
+  ],
+  "河南卫视": [
+   "http://124.90.45.52:9901/tsfile/live/0113_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HENAN-HQ/G_HENAN-HQ.m3u8",
+   "https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=985ebb910dd1e9ad9603ffd7670bd155&wsTime=1791183481"
+  ],
+  "湖北卫视": [
+   "http://124.90.45.52:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://222.223.41.27:8888/hls/41/index.m3u8"
+  ],
+  "湖南卫视": [
+   "http://222.223.41.27:8888/hls/27/index.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/0128_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://222.90.21.30:9901/hls/18/index.m3u8"
+  ],
+  "广东卫视": [
+   "http://112.99.193.34:9901/tsfile/live/0125_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "https://iptv.catvod.com/catvod.php?id=gdws"
+  ],
+  "深圳卫视": [
+   "http://222.223.41.27:8888/hls/40/index.m3u8",
+   "http://113.90.154.189:9901/tsfile/live/0126_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://112.99.193.34:9901/tsfile/live/0126_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "广西卫视": [
+   "http://61.138.99.166:10080/hls/90/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GUANGXI-HQ/G_GUANGXI-HQ.m3u8"
+  ],
+  "海南卫视": [
+   "http://61.138.99.166:10080/hls/99/index.m3u8",
+   "http://110.72.84.64:808/hls/1/index.m3u8",
+   "http://222.89.19.16:808/hls/57/index.m3u8"
+  ],
+  "重庆卫视": [
+   "http://222.223.41.27:8888/hls/43/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CHONGQING-HQ/G_CHONGQING-HQ.m3u8",
+   "http://218.13.139.26:9901/tsfile/live/0142_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "四川卫视": [
+   "http://27.129.145.110:4433/hls/35/index.m3u8",
+   "http://221.7.175.154:8445/tsfile/live/0123_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://112.99.193.34:9901/tsfile/live/0123_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "贵州卫视": [
+   "http://222.223.41.27:8888/hls/39/index.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_GUIZHOU-HQ/G_GUIZHOU-HQ.m3u8"
+  ],
+  "云南卫视": [
+   "http://36.136.38.87:9901/tsfile/live/0119_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://112.99.193.34:9901/tsfile/live/0119_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_YUNNAN-HQ/G_YUNNAN-HQ.m3u8"
+  ],
+  "西藏卫视": [
+   "http://120.198.86.186:9901/tsfile/live/1089_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://112.99.193.34:9901/tsfile/live/0111_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://221.7.175.154:8445/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "陕西卫视": [
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANXI-HQ/G_SHANXI-HQ.m3u8"
+  ],
+  "甘肃卫视": [
+   "https://live.gstv.com.cn/live/oxfhvoy.m3u8",
+   "http://218.13.170.98:9901/tsfile/live/0141_1.m3u8"
+  ],
+  "青海卫视": [
+   "http://60.13.52.236:65500/newlive/live/hls/44/live.m3u8",
+   "http://124.90.45.52:9901/tsfile/live/0140_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://120.238.84.45:9901/tsfile/live/1073_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "宁夏卫视": [
+   "http://118.193.115.2:9901/tsfile/live/0112_1.m3u8?key=txiptv",
+   "http://58.56.162.102:4466/newlive/live/hls/43/live.m3u8",
+   "http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_NINGXIA/G_NINGXIA.m3u8"
+  ],
+  "新疆卫视": [
+   "http://120.198.86.186:9901/tsfile/live/1090_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://49.234.31.101:7033/tsfile/live/1073_1.m3u8?key=txiptv&playlive=1&authid=0",
+   "http://218.13.170.98:9901/tsfile/live/0110_1.m3u8?key=txiptv&playlive=1&authid=0"
+  ],
+  "兵团卫视": [
+   "http://59.39.89.130:60901/tsfile/live/0125_9.m3u8?key=txiptv&playlive=1&authid=0",
+   "https://iptv.catvod.com/catvod.php?id=btws"
+  ],
+  "延边卫视": [
+   "http://srs.iyb983.cn/video/CYS/index.m3u8",
+   "http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8#",
+   "https://srs.iyb983.cn:443/video/CYS/index.m3u8"
+  ],
+  "厦门卫视": [
+   "https://iptv.catvod.com/catvod.php?id=xmws",
+   "http://107.150.60.122/live/xmws.m3u8"
+  ],
+  "三沙卫视": [
+   "https://iptv.catvod.com/catvod.php?id=ssws"
+  ],
+  "农林卫视": [
+   "http://173.208.212.130:8181/720p/snnl.m3u8"
+  ]
+ },
+ "dead": [
+  "http://101.66.194.75:9901/tsfile/live/0121_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225613/index.m3u8",
+  "http://198.204.228.26/live/snwshd.m3u8",
+  "http://101.66.199.201:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://74.91.26.218:82/live/cctv1hd.m3u8",
+  "http://122.136.195.178:8085/hls/11/index.m3u8",
+  "http://38.75.136.137:98/gslb/dsdqpub/ynwshd.m3u8?auth=testpub",
+  "http://112.123.243.37:50085/tsfile/live/0015_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://58.56.162.102:4466/newlive/live/hls/44/live.m3u8",
+  "http://198.204.228.26/live/jxwshd.m3u8",
+  "http://101.66.199.201:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://107.150.60.122/live/szwshd.m3u8",
+  "http://173.208.234.146/live/cctv11.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226100/index.m3u8",
+  "http://101.66.195.54:9901/tsfile/live/0007_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.194.75:9901/tsfile/live/0123_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://107.150.60.122/live/scwshd.m3u8",
+  "http://74.91.26.218:82/live/cctv10hd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0011_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://192.151.150.154/live/snwshd.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225639/index.m3u8",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cqwshd",
+  "http://198.204.228.26/live/bjwshd.m3u8",
+  "http://101.66.199.201:9901/tsfile/live/0138_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.194.75:9901/tsfile/live/0131_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://112.123.243.37:50085/tsfile/live/1001_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://8.138.7.223/so/tool/live/20261201111447_00010.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226010/index.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0019_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226380/index.m3u8",
+  "http://101.66.195.54:9901/tsfile/live/0116_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://38.75.136.137:98/gslb/dsdqpub/cctv5hd.m3u8?auth=testpub",
+  "http://112.123.243.37:50085/tsfile/live/1002_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225633/index.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226345/index.m3u8",
+  "http://122.136.195.178:8085/hls/9/index.m3u8",
+  "http://101.66.194.75:9901/tsfile/live/0142_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv15hd",
+  "http://204.12.221.218:8181/3m1080p/xmws.m3u8",
+  "http://198.204.228.26/live/xzws.m3u8",
+  "http://107.150.60.122/live/hawshd.m3u8",
+  "http://192.151.150.154/live/cctv4k.m3u8",
+  "http://192.151.150.154/live/ssws.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0123_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://173.208.234.146/live/cctv9.m3u8",
+  "http://38.75.136.137:98/gslb/dsdqpub/hljwshd.m3u8?auth=testpub",
+  "http://45.192.97.170:8880/play/1873.m3u8",
+  "http://45.192.97.170:8880/play/1862.m3u8",
+  "http://113.96.132.64/tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=a7af4604416b73a7be09a136838f4e62&wsTime=1797278799&wsSession=dd38bbdd272c0a95a7abed74-179726440036463&wsIPSercert=f1ed5e80c31ab65580d88c6bbb451005&wsBindIP=2&wsserid=1168295652905245675",
+  "http://sagrad.org:8181/3m1080p/ssws.m3u8",
+  "http://204.12.221.218:8181/3m1080p/ssws.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0117_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226019/index.m3u8",
+  "http://38.75.136.137:98/gslb/dsdqpub/xmws.m3u8?auth=testpub",
+  "http://107.150.60.122/live/xzws.m3u8",
+  "https://php.jdshipin.com/TVOD/iptv.php?id=cctv5p",
+  "http://101.66.194.75:9901/tsfile/live/0116_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hewshd",
+  "http://173.208.212.130:8181/1080p/snwshd.m3u8",
+  "http://192.151.150.154/live/cqwshd.m3u8",
+  "http://192.151.150.154/live/cctv5p.m3u8",
+  "http://74.91.26.218:82/live/cctv5hd.m3u8",
+  "http://107.150.60.122/live/snwshd.m3u8",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=tjwshd",
+  "https://epg.pw/stream/c2a78d34141bd7ad12b19b2ab7f3f60f2b8a4c3bdd5c573889aad5bc3b331fe1.m3u8",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lnwshd",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv4k",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226391/index.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0128_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/709272.m3u8",
+  "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708833.m3u8",
+  "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708864.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0112_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=btws",
+  "http://107.150.60.122/live/cctv15hd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0004_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://107.150.60.122/live/hnwshd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0120_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://38.75.136.137:98/gslb/dsdqpub/lnwshd.m3u8?auth=testpub",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=jlwshd",
+  "http://74.91.26.218:82/live/cctv16hd.m3u8",
+  "http://192.151.150.154/live/hnwshd.m3u8",
+  "http://107.150.60.122/live/jxwshd.m3u8",
+  "http://198.204.228.26/live/gzwshd.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226374/index.m3u8",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv12hd",
+  "http://112.123.243.37:50085/tsfile/live/0127_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://45.192.97.170:8880/play/1867.m3u8",
+  "http://74.91.26.218:82/live/cctv8hd.m3u8",
+  "http://198.204.228.26/live/cctv17hd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0142_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.199.201:9901/tsfile/live/0113_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://38.75.136.137:98/gslb/dsdqpub/xzws.m3u8?auth=testpub",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=xzws",
+  "http://38.75.136.137:98/gslb/dsdqpub/nmgws.m3u8?auth=testpub",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=bjwshd",
+  "http://101.66.198.68:9901/tsfile/live/0117_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.198.48:9901/tsfile/live/0009_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://sagrad.org:8181/3m1080p/snnl.m3u8",
+  "http://101.66.194.75:9901/tsfile/live/0118_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://8.138.7.223/so/tool/live/20261205082241_00021.m3u8",
+  "http://tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=1ade5094bb56100022b56eb6a4f87f74&wsTime=1797278601",
+  "http://173.208.234.146/live/cctv5p.m3u8",
+  "http://173.208.212.130:8181/1080p/gzwshd.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226516/index.m3u8",
+  "https://epg.pw/stream/c1beb2abcba5aef09c2f58efc3ca84b76de2c7b9cf60762b0d79772d9e70d454.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0016_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://192.151.150.154/live/snnl.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225603/index.m3u8",
+  "http://107.150.60.122/live/cctv14hd.m3u8",
+  "http://74.91.26.218:82/live/cctv12hd.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225620/index.m3u8",
+  "http://74.91.26.218:82/live/cctv15hd.m3u8",
+  "http://38.75.136.137:98/gslb/dsdqpub/qhws.m3u8?auth=testpub",
+  "http://101.66.194.75:9901/tsfile/live/0132_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226456/index.m3u8",
+  "http://173.208.234.146/live/cctv4.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226390/index.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226498/index.m3u8",
+  "http://104.152.209.49:8181/720p/cctv10.m3u8",
+  "http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub",
+  "http://101.66.199.201:9901/tsfile/live/0120_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://112.123.243.37:50085/tsfile/live/0012_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226310/index.m3u8",
+  "http://101.66.194.75:9901/tsfile/live/0119_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.199.201:9901/tsfile/live/0125_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://45.192.97.170:8880/play/1878.m3u8",
+  "https://0472.org/hls/cgtnd.m3u8",
+  "http://101.66.199.201:9901/tsfile/live/0142_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://112.123.243.37:50085/tsfile/live/0130_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://112.123.243.37:50085/tsfile/live/0141_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://173.208.234.146/live/cctv1.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0137_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://107.150.60.122/live/jswshd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0125_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "https://cdn.qd.je/163189.php?id=cctv16",
+  "http://38.75.136.137:98/gslb/dsdqpub/gzwshd.m3u8?auth=testpub",
+  "http://8.138.7.223/so/tool/live/20261205082241_00001.m3u8",
+  "http://107.150.60.122/live/btws.m3u8",
+  "http://204.12.221.218:8181/3m1080p/snnl.m3u8",
+  "http://101.66.194.75:9901/tsfile/live/0120_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225612/index.m3u8",
+  "https://www.yangshipin.cn/tv/home?pid=600002532",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225627/index.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0014_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=nmgws",
+  "http://107.150.60.122/live/ssws.m3u8",
+  "http://107.150.60.122/live/nmgws.m3u8",
+  "http://74.91.26.218:82/live/cctv14hd.m3u8",
+  "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/708868.m3u8",
+  "http://192.151.150.154/live/nmgws.m3u8",
+  "http://173.208.212.130:8181/1080p/snnl.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0143_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://173.208.212.130:8181/1080p/jswshd.m3u8",
+  "http://45.192.97.170:8880/play/1877.m3u8",
+  "http://101.66.199.201:9901/tsfile/live/0007_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://112.123.243.37:50085/tsfile/live/0126_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://38.75.136.137:98/gslb/dsdqpub/szwshd.m3u8?auth=testpub",
+  "http://101.66.194.75:9901/tsfile/live/0113_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://cdn5.163189.xyz/163189/cctv16",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226465/index.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0013_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://107.150.60.122/live/nxws.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226477/index.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226339/index.m3u8",
+  "http://101.66.198.68:9901/tsfile/live/0120_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://173.208.212.130:8181/1080p/hbwshd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0135_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.199.201:9901/tsfile/live/0123_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226549/index.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226016/index.m3u8",
+  "http://192.151.150.154/live/ynwshd.m3u8",
+  "http://192.151.150.154/live/ahwshd.m3u8",
+  "http://101.66.198.68:9901/tsfile/live/0121_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hljwshd",
+  "http://kkk.888.3116598.xyz/api.php?n=tttt&id=b7MQBA&tk=FgM0vQMejxvG",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=snwshd",
+  "http://69.30.245.50/live/cctv6.m3u8",
+  "http://101.66.199.201:9901/tsfile/live/0116_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.199.201:9901/tsfile/live/0119_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://sagrad.org:8181/3m1080p/xmws.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226439/index.m3u8",
+  "http://74.91.26.218:82/live/cctv17hd.m3u8",
+  "http://101.66.194.75:9901/tsfile/live/0124_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://74.91.26.218:82/live/cctv13hd.m3u8",
+  "http://192.151.150.154/live/cctv16hd.m3u8",
+  "http://107.150.60.122/live/sxwshd.m3u8",
+  "http://45.192.97.170:8880/play/1876.m3u8",
+  "http://192.151.150.154/live/xmws.m3u8",
+  "http://74.91.26.218:82/live/cctv5phd.m3u8",
+  "https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4",
+  "http://198.204.228.26/live/szwshd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0017_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://kkk.888.3116598.xyz/api.php?n=tttt&id=AOARP7&tk=FgM0vQMejxvG",
+  "http://101.66.199.201:9901/tsfile/live/0016_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://74.91.26.218:82/live/cctv5p.m3u8",
+  "http://198.204.228.26/live/xmws.m3u8",
+  "http://8.138.7.223/so/tool/live/20261201111447_00016.m3u8",
+  "http://107.150.60.122/live/zjwshd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0124_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://8.138.7.223/so/tool/live/20261108220615_00001.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226248/index.m3u8",
+  "http://192.151.150.154/live/gswshd.m3u8",
+  "http://8.138.7.223/so/tool/live/20261201111516_00001.m3u8",
+  "https://php.jdshipin.com/TVOD/iptv.php?id=cctv16",
+  "http://sagrad.org:8181/3m1080p/btws.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0018_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225635/index.m3u8",
+  "http://173.208.212.130:8181/720p/cctv17.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226008/index.m3u8",
+  "http://198.204.228.26/live/qhws.m3u8",
+  "http://38.75.136.137:98/gslb/dsdqpub/snwshd.m3u8?auth=testpub",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225735/index.m3u8",
+  "http://69.30.245.50/live/cctv5.m3u8",
+  "http://kkk.888.3116598.xyz/api.php?n=tttt&id=GaMgIY&tk=FgM0vQMejxvG",
+  "http://kkk.888.3116598.xyz/api.php?n=tttt&id=6SryRL&tk=FgM0vQMejxvG",
+  "http://122.136.195.178:8085/hls/3/index.m3u8",
+  "http://120.76.248.139/live/bfgd/4200000122.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0007_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://107.150.60.122/live/snnl.m3u8",
+  "https://idclive.hljtv.com:4430/live/hljws_own.m3u8",
+  "http://74.91.26.218:82/live/cctv2hd.m3u8",
+  "http://173.208.212.130:8181/720p/jxwshd.m3u8",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226341/index.m3u8",
+  "http://192.151.150.154/live/cctv11hd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/1000_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://38.75.136.137:98/gslb/dsdqpub/snnl.m3u8?auth=testpub",
+  "https://0472.org/hls/cgtnx.m3u8",
+  "http://8.138.7.223/so/tool/live/20261201111421_00011.m3u8",
+  "http://101.66.199.201:9901/tsfile/live/0137_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://101.66.194.75:9901/tsfile/live/0137_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://107.150.60.122/live/qhws.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0116_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226522/index.m3u8",
+  "https://live.264788.xyz/channel/xinjiangweishi?streamid=4f481f56ae39ce5d24203471de9df635&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk",
+  "https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/476943.m3u8",
+  "https://h5cdn3.kylintv.tv/live/gdtvhd_iphone.m3u8",
+  "https://0472.org/hls/cgtna.m3u8",
+  "http://204.12.221.218:8181/3m1080p/jsws.m3u8",
+  "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=sxwshd",
+  "http://112.123.243.37:50085/tsfile/live/0113_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://192.151.150.154/live/cctv13hd.m3u8",
+  "http://112.123.243.37:50085/tsfile/live/0122_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://173.208.212.130:8181/1080p/cctv17.m3u8",
+  "http://101.66.194.75:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://38.75.136.137:98/gslb/dsdqpub/cctv5p.m3u8?auth=testpub",
+  "http://101.66.199.201:9901/tsfile/live/0009_1.m3u8?key=txiptv&playlive=0&authid=0",
+  "http://38.75.136.137:98/gslb/dsdqca/hbwshd.m3u8?auth=test20251009",
+  "http://kkk.888.3116598.xyz/api.php?n=tttt&id=NcDMNc&tk=FgM0vQMejxvG",
+  "http://74.91.26.218:82/live/cctv7hd.m3u8",
+  "http://45.192.97.170:8880/play/1874.m3u8",
+  "http://173.208.212.130:8181/720p/gswshd.m3u8"
+ ]
+}
