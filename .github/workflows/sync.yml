@@ -1,28 +1,52 @@
 name: Sync Live Sources
 
+# 【2026-12-15 换源说明】
+#   原上游 Guovin（https://guovin.github.io/iptv-api/ipv4.m3u）已大面积失效：
+#   本地国内网络抽样 央视频道 0/10 可播、卫视频道 4/14，且全量 276 条里混着
+#   地方台/港澳台/付费/轮播，与「只要国内央视和卫视」的需求不符。
+#   ⇒ 改为「国内多源聚合 + 只留央视/卫视」，脚本 .github/scripts/build_live.py 一处维护。
+#
+# 【上游与实测（2026-12-15 本地国内网络，m3u8 + 首分片 TS 同步字双重校验）】
+#     · best-fan/iptv-sources cn_province.m3u8  卫视 34 台 283 条，抽样可播 58%  ← 主源
+#     · best-fan/iptv-sources cn_cctv.m3u8      央视 18 台 184 条，抽样可播 75%  ← 主源
+#     · live.zbds.top（vbskycn/iptv）            6 小时一更，国内可直连            ← 副源
+#     · CCSH/IPTV live_lite.m3u                 线路最多，可播率低，仅补缺台       ← 补源
+#   raw.githubusercontent.com 在国内常不可达，脚本按 原址 → gh-proxy.com → ghfast.top
+#   三重兜底下载，Actions 与国内都能取到。
+#   换源后本文件实测：56 台 / 280 条，首条可播 40 台、至少一条可播 52 台
+#   （唯 CCTV-16、三沙/农林/厦门卫视 当时全灭，属小台/4K 类，上游恢复即自动补回）。
+#
+# 【只留央视和卫视】
+#   其余分组（地方台、港澳台、付费、轮播、体育、音乐等）全部丢弃；
+#   福建卫视按东南卫视归并（同一台，避免重复成两台）。
+
 on:
   schedule:
-    # 每 12 小时运行一次（北京时间 08:00 / 20:00）
-    - cron: '0 */12 * * *'
+    # 每 6 小时一次（主源每日更新、副源 6 小时更新，跟得上即可）
+    - cron: '40 */6 * * *'
   workflow_dispatch:
+    inputs:
+      max_lines:
+        description: '每台最多挂几条线路（同台同 tvg-id 自动合并换源）'
+        required: false
+        default: '8'
   push:
     branches:
       - main
+    paths-ignore:
+      - 'live.m3u'
+      - 'cctv.m3u'
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
 
-    # ★ 上游地址与判定阈值集中在这里，换源只改这一处
     env:
-      # 直播源：Guovin ipv4.m3u（实测 90% 可用，纯 IPv4 适配 TVBox）
-      URL_LIVE: https://guovin.github.io/iptv-api/ipv4.m3u
-      MIN_LIVE_CHANNELS: 200   # 有效直播源最少频道数（Guovin 实测 306，低于此视为上游异常）
-      STALE_DAYS: 3            # 超过 N 天没实质更新 → 运行摘要告警（GitHub 会发邮件给仓库主）
-      RETRY: 3
-      DELAY: 5
+      MIN_CHANNELS: 40   # 频道数低于此视为上游异常（正常 56 台）
+      STALE_DAYS: 2      # 超过 N 天没实质更新 → 运行摘要告警
 
     steps:
       - name: Checkout repository
@@ -30,126 +54,69 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Sync live.m3u (Guovin)
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 聚合国内源（央视 + 卫视）
         id: sync_live
+        env:
+          MAX_LINES: ${{ inputs.max_lines || '8' }}
         run: |
           set -e
-          URL="${URL_LIVE}"
-          OUTPUT="live.m3u"
-          BACKUP="${OUTPUT}.bak"
-          RETRY=3
-          DELAY=5
+          if [ -f live.m3u ]; then cp live.m3u live.m3u.bak; fi
 
-          # 备份当前文件
-          if [ -f "$OUTPUT" ]; then
-            cp "$OUTPUT" "$BACKUP"
-          fi
+          python3 .github/scripts/build_live.py \
+            --kind all --max-lines "${MAX_LINES}" --min-channels "${MIN_CHANNELS}" \
+            --out live.m3u.new
+          mv live.m3u.new live.m3u
 
-          # 带重试的下载
-          for i in $(seq 1 $RETRY); do
-            echo "Attempt $i to download $URL..."
-            if curl -sSL --connect-timeout 30 --max-time 60 "$URL" -o "$OUTPUT.tmp"; then
-              # 校验是否为有效 M3U（含 #EXTM3U）
-              if grep -q "^#EXTM3U" "$OUTPUT.tmp" 2>/dev/null; then
-                # 有效性校验：光有 #EXTM3U 头不够，频道数必须达标（防上游返回空壳列表）
-                NCH=$(grep -c '^#EXTINF' "$OUTPUT.tmp" || true)
-                if [ "${NCH:-0}" -lt "${MIN_LIVE_CHANNELS}" ]; then
-                  echo "Invalid M3U: 频道数 $NCH < ${MIN_LIVE_CHANNELS}，视为上游异常，重试…"
-                  rm -f "$OUTPUT.tmp"
-                  if [ $i -lt $RETRY ]; then sleep $DELAY; fi
-                  continue
-                fi
-                echo "Valid M3U file downloaded ($NCH 频道)."
-
-                # 剔除 Guovin 自带伪条目：频道名含"更新时间"的垃圾分组
-                awk '
-                  BEGIN { skip=0; }
-                  /^#EXTINF:/ {
-                    if ($0 ~ /group-title="[^"]*更新时间[^"]*"/) {
-                      skip=1;
-                    } else {
-                      skip=0;
-                      print;
-                    }
-                    next;
-                  }
-                  !skip { print; }
-                ' "$OUTPUT.tmp" > "$OUTPUT.new"
-
-                # 注入 EPG 头（x-tvg-url，TVBox/酷9 认此属性；覆盖上游原头）
-                { printf '#EXTM3U x-tvg-url="https://dx-epg.pages.dev/epg.gz"\n'; tail -n +2 "$OUTPUT.new"; } > "$OUTPUT.tmp2" && mv "$OUTPUT.tmp2" "$OUTPUT.new"
-
-                if [ -s "$OUTPUT.new" ]; then
-                  mv "$OUTPUT.new" "$OUTPUT"
-                  # 图床回退：上游 epg.112114.xyz 已宕机；fanmingming.cn 实测不可达(HTTP 000)，改用 dxtv.m3u 同款 gitee myTVlogo（OK影视已验证出图, HTTP 200）
-                  sed -i 's#epg\.112114\.xyz/logo/#gitee.com/mytv-android/myTVlogo/raw/main/img/#g' "$OUTPUT"
-                  # 剥离 gitee 台标文件名里的 URL 编码中文后缀(如 CCTV1综合.png -> CCTV1.png)，适配 myTVlogo 裸名库；纯全名频道(动漫/日语等) gitee 本无图, 保持不动
-                  sed -i -E 's#(gitee\.com/mytv-android/myTVlogo/raw/main/img/[^%]+)%[0-9A-Fa-f]{2}(%[0-9A-Fa-f]{2})*\.png#\1.png#g' "$OUTPUT"
-                  echo "Filtered M3U saved to $OUTPUT"
-                  echo "changed=true" >> $GITHUB_OUTPUT
-                  rm -f "$OUTPUT.tmp" "$BACKUP"
-                  # 最佳努力：用 dx-epg 的 XMLTV 对齐频道 id（失败不阻断）
-                  if curl -sSL --max-time 60 "https://dx-epg.pages.dev/epg.xml.gz" -o /tmp/epg_align.xml.gz 2>/dev/null; then
-                    if gunzip -f /tmp/epg_align.xml.gz 2>/dev/null; then
-                      python3 align_m3u.py --xml /tmp/epg_align.xml --m3u "$OUTPUT" && \
-                        echo "::notice::live.m3u 频道 id 已对齐 EPG" || echo "::warning::id 对齐失败，保留原 id"
-                    else
-                      echo "::warning::epg.xml 解压失败，跳过 id 对齐"
-                    fi
-                  else
-                    echo "::warning::epg.xml 下载失败，跳过 id 对齐"
-                  fi
-                  exit 0
-                else
-                  echo "Filtered file is empty, aborting..."
-                  rm -f "$OUTPUT.new"
-                fi
-              else
-                echo "Invalid M3U: missing #EXTM3U header"
-              fi
-            fi
-
-            # 重试等待
-            if [ $i -lt $RETRY ]; then
-              echo "Waiting $DELAY seconds before retry..."
-              sleep $DELAY
-            fi
-          done
-
-          # 所有重试失败，恢复备份
-          if [ -f "$BACKUP" ]; then
-            echo "All attempts failed, restoring backup."
-            mv "$BACKUP" "$OUTPUT"
+          # 产物校验：必须是有效 m3u 且频道数达标
+          if [ ! -s live.m3u ] || ! grep -q '^#EXTM3U' live.m3u; then
+            echo "::error::live.m3u 产物不合格，恢复备份"
+            if [ -f live.m3u.bak ]; then cp live.m3u.bak live.m3u; fi
             echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "No backup available, sync failed."
-            exit 1
+            exit 0
           fi
-        env:
-          RETRY: 3
-          DELAY: 5
+          UNIQ=$(grep -o 'tvg-id="[^"]*"' live.m3u | sort -u | wc -l)
+          echo "频道数: ${UNIQ}"
+          if [ "${UNIQ:-0}" -lt "${MIN_CHANNELS}" ]; then
+            echo "::error::频道数 ${UNIQ} < ${MIN_CHANNELS}，视为上游异常，恢复备份"
+            if [ -f live.m3u.bak ]; then cp live.m3u.bak live.m3u; fi
+            echo "changed=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          rm -f live.m3u.bak
+          echo "changed=true" >> $GITHUB_OUTPUT
 
       - name: 同步结果摘要 + 陈旧告警
         if: always()
         run: |
           {
-            echo "## 📡 直播源同步结果"
+            echo "## 📡 直播源同步结果（央视 + 卫视）"
             echo ""
-            echo "| 文件 | 大小 | 频道数 | 最近实质更新 |"
-            echo "|---|---|---|---|"
+            echo "| 文件 | 大小 | 频道数 | 线路数 | 最近实质更新 |"
+            echo "|---|---|---|---|---|"
           } >> $GITHUB_STEP_SUMMARY
           f="live.m3u"
           if [ -f "$f" ]; then
             sz=$(wc -c < "$f")
             cnt=$(grep -c '^#EXTINF' "$f" || true)
+            uniq=$(grep -o 'tvg-id="[^"]*"' "$f" | sort -u | wc -l)
             last=$(git log -1 --date=short --format='%ad' -- "$f" 2>/dev/null || echo '未知')
-            echo "| $f | $sz B | $cnt | $last |" >> $GITHUB_STEP_SUMMARY
-            # 陈旧判定：超过 STALE_DAYS 天没实质更新就告警（GitHub 会邮件通知仓库主）
+            echo "| $f | $sz B | $uniq | $cnt | $last |" >> $GITHUB_STEP_SUMMARY
             ts=$(git log -1 --format=%ct -- "$f" 2>/dev/null || echo 0)
             days=$(( ($(date +%s) - ${ts:-0}) / 86400 ))
             if [ "$days" -ge "${STALE_DAYS}" ]; then
               echo "::warning::$f 已 $days 天没有实质更新（阈值 ${STALE_DAYS} 天），上游很可能已失效"
             fi
+            # 缺台提示：央视应 19 台、卫视应 37 台
+            ncv=$(grep -c 'group-title="央视频道"' "$f" || true)
+            nws=$(grep -c 'group-title="卫视频道"' "$f" || true)
+            echo "| 央视线路 / 卫视线路 | ${ncv} / ${nws} | | | |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| 状态 | 未产出 | | | |" >> $GITHUB_STEP_SUMMARY
           fi
 
       - name: Commit and push changes
@@ -166,5 +133,6 @@ jobs:
             exit 0
           fi
 
+          # 注意：提交信息切勿加 [skip ci] —— Cloudflare Pages 会据此跳过构建
           git commit -m "chore: auto sync live sources"
           git push
