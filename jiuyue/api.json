@@ -11,6 +11,12 @@
       "searchable": 0
     },
     {
+      "key": "本地",
+      "name": "🎬本机｜文件播放",
+      "type": 3,
+      "api": "csp_LocalFile"
+    },
+    {
       "key": "py_我的节目",
       "name": "⭐我的｜节目合集",
       "type": 3,
@@ -159,6 +165,17 @@
       "ext": "https://vip.wwgz.cn:5200"
     },
     {
+      "key": "py_南瓜",
+      "name": "🎃南瓜ᵖʸ｜秒播",
+      "type": 3,
+      "api": "./py/南瓜影视.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
       "key": "热播影视",
       "name": "🌞热播｜蓝光秒播",
       "type": 3,
@@ -179,6 +196,17 @@
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
+    },
+    {
+      "key": "py_瓜子",
+      "name": "📱瓜子ᵖʸ｜APP",
+      "type": 3,
+      "api": "./py/瓜子.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
     },
     {
       "key": "文采",
@@ -468,12 +496,7 @@
       },
       "gridview": "0-0-4.1"
     },
-    {
-      "key": "本地",
-      "name": "🎬本机｜文件播放",
-      "type": 3,
-      "api": "csp_LocalFile"
-    },
+
     {
       "key": "py_MiFun动漫",
       "name": "🐍MiFun动漫",
@@ -536,6 +559,60 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
+    },
+    {
+      "key": "py_九合一版",
+      "name": "🦋蝴蝶｜夜",
+      "type": 3,
+      "api": "./py/九合一.py",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_黄豆",
+      "name": "📱黄豆网ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/黄豆短剧.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_黄果",
+      "name": "📱黄果网ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/黄果短剧.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_熊猫",
+      "name": "📱熊猫ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/熊猫秒播.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_一起随缘",
+      "name": "📱随缘ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/一起随缘.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
     }
   ],
   "lives": [

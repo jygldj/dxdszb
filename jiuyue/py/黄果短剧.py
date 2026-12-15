@@ -28,7 +28,7 @@ class Spider(Spider):
     def get_domain(self):
         auto = None
         try:
-            r = requests.get("https://huangguoai.pages.dev/publish.js?20240903", headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+            r = requests.get("https://huangguoai.pages.dev/publish.js?20240903", headers={"User-Agent": "Mozilla/5.0"}, timeout=6)
             t = r.text
             sm = re.search(r"var subdomains = \[(.*?)\]", t, re.DOTALL)
             subs = re.findall(r"'([^']+)'", sm.group(1)) if sm else ['thu', 'pku', 'fdu']
@@ -37,13 +37,40 @@ class Spider(Spider):
             auto = f"https://{random.choice(subs)}.{random.choice(urls).rstrip('/')}"
         except Exception:
             pass
+        cands = []
         if auto:
+            cands.append(auto)
+        # 2026-12 站点改版：官方主域与 agdkczeyx.cc 子域可用；旧兜底 huangguoai.com / ediayikma.cc 已失效
+        cands += [
+            "https://huangguodrama.io",
+            "https://thu.agdkczeyx.cc",
+            "https://pku.agdkczeyx.cc",
+            "https://fdu.agdkczeyx.cc",
+        ]
+        for u in cands:
             try:
-                if requests.get(auto, headers={"User-Agent": "Mozilla/5.0"}, timeout=5).status_code == 200:
-                    return auto
+                if requests.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=6).status_code == 200:
+                    return u
             except Exception:
-                pass
-        return "https://huangguoai.com/"
+                continue
+        return "https://huangguodrama.io"
+
+    def _api(self, path, method='GET', body=None):
+        """调用站点 JSON 接口，失败返回 None。"""
+        try:
+            h = dict(self.headerx)
+            h["Accept"] = "application/json, text/plain, */*"
+            h["Referer"] = self.xurl + "/"
+            url = path if str(path).startswith("http") else self.xurl + path
+            if method == "POST":
+                r = self.session.post(url, json=(body if body is not None else {}), headers=h, timeout=15)
+            else:
+                r = self.session.get(url, headers=h, timeout=15)
+            if r.status_code == 200:
+                return r.json()
+        except Exception:
+            return None
+        return None
 
     def fetch(self, url):
         try:
@@ -238,7 +265,12 @@ class Spider(Spider):
             title = m.group(1).split('|')[0].strip()
 
         vid = re.search(r'/detail/(\d+)/', did)
-        vid = vid.group(1) if vid else (did if did.isdigit() else None)
+        vid = vid.group(1) if vid else None
+        if not vid:
+            mv = re.search(r'/video/(\d+)', did)
+            vid = mv.group(1) if mv else None
+        if not vid and str(did).isdigit():
+            vid = str(did)
         vurl = f"{self.xurl}/video/{vid}/" if vid else did.replace('/detail/', '/video/')
 
         try:
@@ -246,11 +278,25 @@ class Spider(Spider):
         except Exception:
             return {"list": []}
 
-        ep = re.search(r'<div class="hg-play__episodes">(.*?)</div>', vhtml, re.DOTALL)
-        if ep:
-            eps = re.findall(r'<a class="hg-play__ep-item[^"]*" href="([^"]*)" data-ep-id="([^"]*)"[^>]*>([^<]*)</a>', ep.group(1))
-            play = '#'.join([f"{e[2].strip() or '第'+e[1]+'集'}${self._href(e[0])}" for e in eps])
-        else:
+        play = ''
+        # 优先走接口拿完整剧集（改版后页面不再输出完整集数）
+        if vid:
+            api = self._api('/api/videos/%s' % vid)
+            eps_api = ((api or {}).get('data') or {}).get('episodes') or []
+            items = []
+            for e in eps_api:
+                num = e.get('ep_num')
+                if num in (None, ''):
+                    continue
+                items.append("%s$%s|%s" % (e.get('title') or '第%s集' % num, vid, num))
+            if items:
+                play = '#'.join(items)
+        if not play:
+            ep = re.search(r'<div class="hg-play__episodes">(.*?)</div>', vhtml, re.DOTALL)
+            if ep:
+                eps = re.findall(r'<a class="hg-play__ep-item[^"]*" href="([^"]*)" data-ep-id="([^"]*)"[^>]*>([^<]*)</a>', ep.group(1))
+                play = '#'.join([f"{e[2].strip() or '第'+e[1]+'集'}${self._href(e[0])}" for e in eps])
+        if not play:
             play = f"全1集${vurl}"
 
         video = self._build(did, title, desc=title, remark='')
@@ -293,6 +339,22 @@ class Spider(Spider):
         if flag == "黄果吃瓜":
             result["header"] = {"User-Agent": self.headerx["User-Agent"], "Referer": self.xurl + "/"}
             return result
+
+        # 改版后播放地址由接口下发：POST /api/videos/:id/episodes/:ep/playback
+        m = re.match(r'^\s*(\d+)\s*\|\s*(\d+)\s*$', str(id))
+        if m:
+            vid, ep = m.group(1), m.group(2)
+        else:
+            mm = re.search(r'/video/(\d+)', str(id))
+            vid, ep = (mm.group(1), '1') if mm else ('', '')
+        if vid:
+            j = self._api('/api/videos/%s/episodes/%s/playback' % (vid, ep), 'POST', {})
+            streams = ((j or {}).get('data') or {}).get('streams') or {}
+            u = streams.get('main') or streams.get('preview') or ''
+            if u:
+                result["url"] = u
+                result["header"] = {"User-Agent": self.headerx["User-Agent"], "Referer": self.xurl + "/"}
+                return result
 
         try:
             m = re.search(r'<article class="hg-play__slide is-active"[^>]*data-play-src="([^"]*)"', self.fetch(id))

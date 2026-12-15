@@ -1,4 +1,4 @@
-# coding = utf-8
+﻿# coding = utf-8
 #!/usr/bin/python
 import re
 import sys
@@ -409,7 +409,7 @@ t5lYKfpe8k83ZA==
                 "vod_actor": vod.get('vod_actor', ''),
                 "vod_director": vod.get('vod_director', ''),
                 "vod_content": vod.get('vod_use_content', '').strip(),
-                "vod_play_from": "拾光请你嗑瓜子"
+                "vod_play_from": "瓜子"
             }
             play_list = []
             if jdata and 'list' in jdata:

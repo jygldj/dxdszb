@@ -143,8 +143,7 @@ class Spider(BaseSpider):
         url = data.get("m3u8") or data.get("url") or self._hls(vid, seq)
         return {"parse": 0, "playUrl": "", "url": url, "jx": 0, "header": {"User-Agent": self.headers["User-Agent"], "Referer": self.host + "/home", "Origin": self.host}}
 
-    def _api(self, path, data=None, silent=False):
-        path = "/" + path.lstrip("/")
+    def _pack(self, path, data):
         rid = str(uuid.uuid4())
         key = self._key(rid)
         iv = os.urandom(16)
@@ -154,12 +153,81 @@ class Spider(BaseSpider):
         sign = hashlib.sha256(("Dart|%s|%s|%s|%s" % (self.session_id, rid, ts, path)).encode("utf-8")).hexdigest() + "-" + str(ts)
         h = dict(self.headers)
         h.update({"version": self.version, "deviceType": self.device_type, "time": str(ts), "sign": sign, "requestId": rid, "sessionId": self.session_id, "deviceBrand": "", "deviceModel": "", "systemName": "", "systemVersion": ""})
+        return rid, body, h
+
+    def _api(self, path, data=None, silent=False):
+        # 2026-12 实测：本站 IPv4 被 RST（Connection reset by peer），IPv6 正常
+        # 模拟器/安卓的 getaddrinfo 默认 IPv4 优先，故此处对本站强制 IPv6 优先，失败回退 IPv4
+        import socket as _sk
+        _orig = _sk.getaddrinfo
+        _dom = self.host.replace("https://", "").replace("http://", "").split(":")[0]
+
+        def _v6(host, port, family=0, type=0, proto=0, flags=0):
+            if str(host).lower() == _dom.lower():
+                try:
+                    infos = _orig(host, port, _sk.AF_INET6, type, proto, flags)
+                    if infos:
+                        return infos
+                except Exception:
+                    pass
+            return _orig(host, port, family, type, proto, flags)
+
         try:
-            r = self.session.post(self.api + path, data=body, headers=h, timeout=20, verify=False)
-            r.raise_for_status()
-            return self._decode(r.content, rid)
-        except Exception:
-            return {}
+            _sk.getaddrinfo = _v6
+            res = self._api_once(path, data)
+            if res:
+                return res
+        finally:
+            _sk.getaddrinfo = _orig
+        return self._api_once(path, data)
+
+    def _api_once(self, path, data=None):
+        path = "/" + path.lstrip("/")
+        url = self.api + path
+        errs = []
+        # 1) 复用 session（原逻辑）
+        rid, body, h = self._pack(path, data)
+        try:
+            r = self.session.post(url, data=body, headers=h, timeout=20, verify=False)
+            res = self._decode(r.content, rid)
+            if res:
+                return res
+            errs.append("s1:%s/%s" % (r.status_code, len(r.content)))
+        except Exception as e:
+            errs.append("s1:%s:%s" % (type(e).__name__, e))
+        # 2) 独立连接 + 浏览器头 + Connection: close
+        rid, body, h = self._pack(path, data)
+        h.update({"Accept-Encoding": "gzip, deflate", "Accept-Language": "zh-CN,zh;q=0.9", "Connection": "close",
+                  "sec-ch-ua": '"Chromium";v="120", "Not:A-Brand";v="99"', "sec-ch-ua-mobile": "?0",
+                  "sec-ch-ua-platform": '"Windows"', "sec-fetch-dest": "empty", "sec-fetch-mode": "cors", "sec-fetch-site": "same-origin"})
+        try:
+            r = requests.post(url, data=body, headers=h, timeout=25, verify=False)
+            res = self._decode(r.content, rid)
+            if res:
+                return res
+            errs.append("s2:%s/%s" % (r.status_code, len(r.content)))
+        except Exception as e:
+            errs.append("s2:%s:%s" % (type(e).__name__, e))
+        # 3) urllib 标准库
+        rid, body, h = self._pack(path, data)
+        h.update({"Accept-Encoding": "identity", "Accept-Language": "zh-CN,zh;q=0.9", "Connection": "close"})
+        try:
+            import urllib.request as _ur
+            import ssl as _ssl
+            ctx = _ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = _ssl.CERT_NONE
+            rq = _ur.Request(url, data=body, headers=h, method="POST")
+            with _ur.urlopen(rq, timeout=25, context=ctx) as resp:
+                blob = resp.read()
+            res = self._decode(blob, rid)
+            if res:
+                return res
+            errs.append("s3:len=%s" % len(blob))
+        except Exception as e:
+            errs.append("s3:%s:%s" % (type(e).__name__, e))
+        self.errs = errs
+        return {}
 
     def _key(self, rid):
         return hmac.new(self.platform_key.encode("utf-8"), bytes.fromhex(str(rid).replace("-", "")), hashlib.sha256).digest()
