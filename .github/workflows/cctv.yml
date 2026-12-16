@@ -21,6 +21,17 @@ name: CCTV Live (国内聚合源)
 #      实测死掉的直接剔除。实测结果：每台首条可播率 98%（55/56）。
 #      注意：Actions 在海外，**不要**在 workflow 里做判活，海外结果与国内不符。
 #
+# 【2026-12-16 双父种改造 · 与 live.m3u 父种分离】
+#   本文件原来的父种与 sync.yml 完全一致 → 父种挂了两个产物一起死，没有备胎。
+#   现改为「双父种 + 自建库存」：
+#     · cctv.m3u 主父种 = B（zbds+ccsh+cs3306+bestK+hujingguang 并集）
+#       优先级 B > S > A（A=best-fan，只在 B/S 都没线路时兜底）
+#     · live.m3u 主父种 = A（best-fan），优先级 A > B > S
+#     · S = 自建库存（known_good.json 里历次实测仍可播的直链，不依赖任何仓库存活）
+#   实测：B 父种今天只覆盖 27/58 台，其余台 B/S 无可用线路时才回落到 A，
+#        因此 56 台里 33 台的首条线路来自 B/S，与 live.m3u 不同源；
+#        另 23 台今天不存在「非 best-fan」的可用线路，属现实上限。
+#
 # 【上游与实测（2026-12-15 本地国内网络，m3u8 + 首分片 TS 同步字双重校验）】
 #     · best-fan/iptv-sources cn_cctv.m3u8   央视 18 台 184 条，抽样可播 75%  ← 主源
 #     · live.zbds.top（vbskycn/iptv）         6 小时一更，国内可直连            ← 副源
@@ -75,7 +86,7 @@ jobs:
           if [ -f cctv.m3u ]; then cp cctv.m3u cctv.m3u.bak; fi
 
           python3 .github/scripts/build_live.py \
-            --kind all --max-lines "${MAX_LINES}" --min-channels 15 \
+            --kind all --profile b --max-lines "${MAX_LINES}" --min-channels 15 \
             --out cctv.m3u.new
           mv cctv.m3u.new cctv.m3u
 

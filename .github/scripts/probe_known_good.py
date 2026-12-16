@@ -58,14 +58,14 @@ def fetch(url, timeout=5, stream=False):
     return urllib.request.urlopen(req, timeout=timeout)
 
 
-def probe(url):
+def probe(url, timeout=5.0):
     """测一条线路：m3u8 可取（200 + #EXTM3U）且首个分片可取且像真视频。
 
     返回 (ok, 耗时秒, 原因)
     """
     t0 = time.time()
     try:
-        r = fetch(url, timeout=5)
+        r = fetch(url, timeout=timeout)
         code = getattr(r, 'status_code', 200)
         text = r.text if hasattr(r, 'text') else r.read().decode('utf-8', 'replace')
         if code != 200:
@@ -76,7 +76,7 @@ def probe(url):
         if not segs:
             return False, 0, 'no segment'
         seg = urllib.parse.urljoin(getattr(r, 'url', url), segs[0])
-        r2 = fetch(seg, timeout=4, stream=True)
+        r2 = fetch(seg, timeout=max(4.0, timeout - 1), stream=True)
         code2 = getattr(r2, 'status_code', 200)
         if code2 != 200:
             return False, 0, 'seg HTTP %s' % code2
@@ -151,7 +151,7 @@ def main():
     with cf.ThreadPoolExecutor(args.jobs) as ex:
         res = {}
         for i, (u, r) in enumerate(zip(allurls, ex.map(
-                lambda x: probe(x), allurls)), 1):
+                lambda x: probe(x, args.timeout), allurls)), 1):
             res[u] = r
             if i % 50 == 0:
                 print('  进度 %d/%d  已用 %.0fs' % (i, len(allurls), time.time() - t0))

@@ -38,16 +38,28 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 EPG_URL = 'https://dx-epg.pages.dev/epg.gz'
 LOGO_BASE = 'https://gitee.com/mytv-android/myTVlogo/raw/main/img/'
 
-# ---------- 上游源：按优先级排列，前者取到的线路排在前面 ----------
-SOURCES = [
-    # best-fan/iptv-sources：每日更新、专台分文件，本次实测国内可播率最高（央视 75% / 卫视 58%）
-    'https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8',
-    'https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8',
-    # vbskycn/iptv：万星项目，6 小时一更，国内可直连（live.zbds.top）
-    'https://live.zbds.top/tv/iptv4.m3u',
-    # CCSH/IPTV：千星级，线路数量最多，作为补台用（可播率低，只补前面源没有的台）
-    'https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/live_lite.m3u',
-]
+# ---------- 上游父种（关键设计：两份产物各认一个父种，互为备胎） ----------
+# 2026-12-16 实测（国内网络，m3u8 + 首分片 TS 同步字）：
+#   父种 A「best-fan」：央视 18/19 台可播、卫视 31/37 台可播  ← 唯一质量达标
+#   父种 B「非 best-fan 并集」（zbds+ccsh+cs3306+bestK+hujingguang）：
+#                       央视 7/21、卫视 20/37，合计 27/58 台可播  ← 上限只有这些
+# 因此：live.m3u 以 A 为主、B 为备；cctv.m3u 以 B 为主、A 为备。
+# 这样 A 挂了 live.m3u 仍剩 B 的线路、B 挂了 cctv.m3u 仍剩 A 的线路，不再「一起死」。
+FAMILIES = {
+    'A': [
+        ('bestfan_cctv', 'https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8'),
+        ('bestfan_prov', 'https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8'),
+    ],
+    'B': [
+        ('zbds',        'https://live.zbds.top/tv/iptv4.m3u'),
+        ('ccsh',        'https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/live_lite.m3u'),
+        ('cs3306',      'https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u'),
+        ('bestK',       'https://raw.githubusercontent.com/bestK/iptv/main/iptv.m3u'),
+        ('hujingguang', 'https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8'),
+    ],
+}
+# 总下载列表（家族名, 源名, url）
+SOURCES = [(fam, name, url) for fam, lst in FAMILIES.items() for name, url in lst]
 
 # ---------- 央视频道：标准名 / 排序 ----------
 CCTV_ORDER = [
@@ -96,6 +108,9 @@ WS_ALIAS = {
 }
 
 CCTV_OK = {row[0] for row in CCTV_ORDER}
+
+
+ALL_KEYS = []   # 由 main 填充：CCTV 顺序 + 卫视顺序
 
 
 def log(msg):
@@ -211,31 +226,110 @@ def load_known_good(path=None):
         return None
 
 
-def order_lines(items, tid, kg, max_lines):
-    """把实测可播的线路排前面，实测死掉的剔除，再按 max_lines 截断。
+PRIORITY = {
+    # 两份产物各认不同主父种，互为备胎：
+    #   a（live.m3u）：先 best-fan，再 独立父种并集，最后 自建库存
+    #   b（cctv.m3u）：先 独立父种并集/自建库存，最后 best-fan
+    'a': ['A', 'B', 'S'],
+    'b': ['B', 'S', 'A'],
+}
 
-    items: [(url, opt)]，上游顺序
-    kg:    known_good.json 内容；None 时原样返回（仅截断）
+
+def inject_stock(buckets, kg, key_to_tid, limit=3):
+    """把 known_good.json 里「实测仍可播」的历史地址当库存补进台表。
+
+    流地址本身是 CDN/运营商的直链，**不依赖上游仓库存活** —— 上游父种挂了，
+    这些地址照样能播，这就是「父种死了一个产物仍可用」的关键备胎。
     """
     if not kg:
-        return items[:max_lines]
+        return 0
+    stock = kg.get('channels') or {}
+    added = 0
+    for key in list(buckets.keys()) + [k for k in ALL_KEYS if k not in buckets]:
+        tid = key_to_tid.get(key, key)
+        urls = stock.get(tid) or []
+        if not urls:
+            continue
+        cur = buckets.setdefault(key, [])
+        have = {it[0] for it in cur}
+        n = 0
+        for u in urls:
+            if u in have:
+                continue
+            cur.append((u, [], 'S', 'stock'))
+            have.add(u)
+            n += 1
+            added += 1
+            if n >= limit:
+                break
+    if added:
+        log('自建库存补入 %d 条线路（来自 known_good.json）' % added)
+    return added
+
+
+def order_lines(items, tid, kg, max_lines, priority):
+    """按父种优先级 + 国内实测结果排序。
+
+    规则：
+      1) 沿优先级顺序收集「实测可播」的线路，凑满 2 条放最前 —— 点开即播；
+      2) 一条可播都没有时，按优先级取前 2 条；
+      3) 再从下一个父种补 1 条做备胎（父种挂掉时靠它）；
+      4) 其余按优先级垫后，实测判死的丢弃。
+    """
+    fams = {}
+    for it in items:
+        fams.setdefault(it[2], []).append(it)
+    if not kg:
+        out = []
+        for f in priority:
+            out += fams.get(f, [])
+            if len(out) >= max_lines:
+                break
+        return out[:max_lines]
+
     good = (kg.get('channels') or {}).get(tid) or []
+    goodset = set(good)
+    rank = {u: i for i, u in enumerate(good)}
     dead = set(kg.get('dead') or [])
-    by_url = {}
-    for url, opt in items:
-        by_url.setdefault(url, opt)
-    # 1) 实测可播（按实测时延顺序）
-    out = [(u, by_url[u]) for u in good if u in by_url]
-    # 2) 其余未被判死的（保持上游顺序）
-    out += [(u, o) for u, o in items if u not in set(good) and u not in dead]
-    # 3) 该台实测全灭时，别把台删掉——退回原始顺序里第一条兜底
-    if not out and items:
-        out = items[:1]
-        log('  ⚠ %s 无实测可用线路，保留上游首条兜底' % tid)
+
+    def ok_list(f):
+        return sorted([it for it in fams.get(f, []) if it[0] in goodset], key=lambda x: rank[x[0]])
+
+    head = []
+    for f in priority:
+        head += ok_list(f)[:max(0, 2 - len(head))]
+        if len(head) >= 2:
+            break
+    if not head:                                  # 全都没实测可播 → 按优先级取
+        for f in priority:
+            head = [it for it in fams.get(f, []) if it[0] not in dead][:2]
+            if head:
+                break
+    used = {it[0] for it in head}
+    out = list(head)
+    # 备胎：下一个有实测可播线路的父种补 1 条
+    for f in priority:
+        if len(out) >= 3:
+            break
+        for it in ok_list(f):
+            if it[0] not in used:
+                out.append(it)
+                used.add(it[0])
+                break
+    # 垫底
+    for f in priority:
+        for it in fams.get(f, []):
+            if len(out) >= max_lines:
+                break
+            if it[0] not in used and it[0] not in dead:
+                out.append(it)
+                used.add(it[0])
     return out[:max_lines]
 
 
-def build(kind, max_lines, min_channels, out_path):
+def build(kind, max_lines, min_channels, out_path, profile="a"):
+    global ALL_KEYS
+    ALL_KEYS = [row[0] for row in CCTV_ORDER] + list(WS_ORDER)
     # 标准名索引
     cctv_meta = {row[0]: (row[1], row[2], row[3]) for row in CCTV_ORDER}
     ws_meta = {w: (w, w.replace('卫视', '卫视')) for w in WS_ORDER}
@@ -245,8 +339,8 @@ def build(kind, max_lines, min_channels, out_path):
     seen_url = set()
     kg = load_known_good()
 
-    for src in SOURCES:
-        log('下载上游：%s' % src)
+    for fam, src_name, src in SOURCES:
+        log('下载上游[%s/%s]：%s' % (fam, src_name, src))
         text = fetch(src)
         if not text:
             log('  ⚠ 该源全部失败，跳过')
@@ -268,15 +362,17 @@ def build(kind, max_lines, min_channels, out_path):
             if key not in buckets:
                 buckets[key] = []
                 order.append(key)
-            buckets[key].append((e['url'], e['opt']))
+            buckets[key].append((e['url'], e['opt'], fam, src_name))
 
-    # ---------- 按国内实测结果重排 ----------
+    # ---------- 自建库存 + 按父种优先级/实测结果重排 ----------
     kg_id = {row[0]: row[2] for row in CCTV_ORDER}      # 内部 key -> tvg-id
     for w in WS_ORDER:
         kg_id[w] = w
+    inject_stock(buckets, kg, kg_id)
+    prio = PRIORITY.get(profile, PRIORITY['a'])
     for key in list(buckets):
         tid = kg_id.get(key, key)
-        buckets[key] = order_lines(buckets[key], tid, kg, max_lines)
+        buckets[key] = order_lines(buckets[key], tid, kg, max_lines, prio)
 
     # ---------- 输出 ----------
     lines = ['#EXTM3U x-tvg-url="%s"' % EPG_URL]
@@ -292,7 +388,7 @@ def build(kind, max_lines, min_channels, out_path):
             logoname = key
             group = '卫视频道'
         logo = LOGO_BASE + logoname + '.png'
-        for url, opt in buckets[key]:
+        for url, opt, _fam, _src in buckets[key]:
             lines.append('#EXTINF:-1 group-title="%s" tvg-id="%s" tvg-name="%s" tvg-logo="%s",%s'
                          % (group, tvg_id, disp, logo, disp))
             for o in opt:
@@ -302,8 +398,14 @@ def build(kind, max_lines, min_channels, out_path):
         count_ch += 1
 
     total_lines = sum(len(v) for v in buckets.values())
+    fam_cnt = {}
+    for v in buckets.values():
+        for it in v:
+            fam_cnt[it[2]] = fam_cnt.get(it[2], 0) + 1
     log('')
-    log('产出：%d 个频道 / %d 条线路' % (count_ch, total_lines))
+    log('产出：%d 个频道 / %d 条线路（profile %s 优先级 %s，线路来源 %s）'
+        % (count_ch, total_lines, profile, '>'.join(prio),
+           ' '.join('%s:%d' % kv for kv in sorted(fam_cnt.items()))))
     missing_cctv = [row[1] for row in CCTV_ORDER if row[0] not in buckets] if kind == 'cctv' else []
     if missing_cctv:
         log('  ⚠ 缺台：%s' % ', '.join(missing_cctv))
@@ -325,14 +427,16 @@ def build(kind, max_lines, min_channels, out_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kind', choices=['cctv', 'all'], default='all')
+    ap.add_argument('--profile', choices=['a', 'b'], default='a',
+                    help='a=主父种 best-fan（live.m3u）；b=主父种 独立并集+自建库存（cctv.m3u）')
     ap.add_argument('--max-lines', type=int, default=3)
     ap.add_argument('--min-channels', type=int, default=0)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     min_ch = a.min_channels
     if not min_ch:
-        min_ch = 15 if a.kind == 'cctv' else 40
-    sys.exit(build(a.kind, a.max_lines, min_ch, a.out))
+        min_ch = 15 if a.kind == 'cctv' else 25
+    sys.exit(build(a.kind, a.max_lines, min_ch, a.out, profile=a.profile))
 
 
 if __name__ == '__main__':

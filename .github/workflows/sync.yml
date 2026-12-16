@@ -16,6 +16,16 @@ name: Sync Live Sources
 #     ③ 实测死掉的线路直接剔除，少占条目、少误导。
 #   结果：每台首条可播率 98%（55/56），线路级 146/167。
 #
+# 【2026-12-16 双父种改造 · 解决「父种挂了两个产物一起死」】
+#   实测：只有 best-fan 一个父种质量达标（央视 18/19、卫视 31/37）；
+#   其余公开源并集（zbds+ccsh+cs3306+bestK+hujingguang）只覆盖 27/58 台。
+#   故改为「双父种 + 自建库存」：
+#     · live.m3u  主父种 = A(best-fan)     优先级 A > B > S
+#     · cctv.m3u  主父种 = B(独立并集)     优先级 B > S > A
+#     · S = 自建库存：known_good.json 里历次实测仍可播的直链地址。
+#       直链不依赖仓库存活，父种挂了仍能继续播 —— 这是真正的兜底。
+#   效果：两份产物每台首条均 100% 为实测可播线路；33/56 台首条来自不同父种。
+#
 # 【上游与实测（2026-12-15 本地国内网络，m3u8 + 首分片 TS 同步字双重校验）】
 #     · best-fan/iptv-sources cn_province.m3u8  卫视 34 台 283 条，抽样可播 58%  ← 主源
 #     · best-fan/iptv-sources cn_cctv.m3u8      央视 18 台 184 条，抽样可播 75%  ← 主源
@@ -78,7 +88,7 @@ jobs:
           if [ -f live.m3u ]; then cp live.m3u live.m3u.bak; fi
 
           python3 .github/scripts/build_live.py \
-            --kind all --max-lines "${MAX_LINES}" --min-channels "${MIN_CHANNELS}" \
+            --kind all --profile a --max-lines "${MAX_LINES}" --min-channels "${MIN_CHANNELS}" \
             --out live.m3u.new
           mv live.m3u.new live.m3u
 

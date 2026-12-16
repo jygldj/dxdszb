@@ -12,13 +12,18 @@
 > **两份的央视线路首条 URL 一字不差**，差别只在规模（43KB/185 条 能播 vs 107KB/445 条 全灭）
 > → 播放器对条目数/体积有上限。现两份统一为**每台 3 条（40KB / 167 条 / 56 台）**，
 > 并新增 `known_good.json`（国内实测）把可播线路排到每台第一条。见 [首条必可播](#首条必可播known_goodjson)。
+>
+> **2026-12-16 双父种改造**：原先两份产物共用同一父种，父种一挂就一起死。现改为
+> **`live.m3u` 主父种 = best-fan，`cctv.m3u` 主父种 = 独立父种并集 + 自建库存**，
+> 并已用「模拟父种全挂」验证：任一父种挂掉，两份产物仍各 56 台、每台首条全部可播。
+> 见 [父种冗余](#父种冗余为什么父种挂了还能播)。
 
 ## 线路总表
 
 | 文件 | CDN 地址 | 内容 | 来源 / 更新方式 |
 |---|---|---|---|
-| `live.m3u` | https://dxdszb.pages.dev/live.m3u | **央视 19 台 + 卫视 37 台**，56 台 / 167 条（每台 3 条） | Actions 每 6 小时聚合（`sync.yml`） |
-| `cctv.m3u` | https://dxdszb.pages.dev/cctv.m3u | **同 `live.m3u`（央视 + 卫视）**，56 台 / 167 条（每台 3 条） | Actions 每 4 小时聚合（`cctv.yml`） |
+| `live.m3u` | https://dxdszb.pages.dev/live.m3u | **央视 19 台 + 卫视 37 台**，56 台 / 168 条（每台 3 条）<br>主父种 **A = best-fan** | Actions 每 6 小时聚合（`sync.yml`，`--profile a`） |
+| `cctv.m3u` | https://dxdszb.pages.dev/cctv.m3u | **央视 19 台 + 卫视 37 台**，56 台 / 168 条（每台 3 条）<br>主父种 **B = 独立并集 + 自建库存** | Actions 每 4 小时聚合（`cctv.yml`，`--profile b`） |
 | `dxds.txt` | https://dxdszb.pages.dev/dxds.txt | 「日后」聚合直播源（txt，`#genre#` 分组） | 人工维护，UTF-8 无 BOM / CRLF |
 | `radio.m3u` | https://dxdszb.pages.dev/radio.m3u | 广播电台直播列表（EPG 指向 `radio.gz`） | 人工维护 |
 | `jiuyue/api.json` | https://dxdszb.pages.dev/jiuyue/api.json | TVBox 九月接口（点播 + 直播，含 `py/` `js/` `jar/`） | 人工维护，改后 push 生效 |
@@ -31,9 +36,42 @@
 
 `live.m3u` 与 `cctv.m3u` **只保留两组**：`央视频道`、`卫视频道`。
 地方台、港澳台、付费、轮播、体育、音乐等分组一律丢弃；福建卫视按东南卫视归并（同一台）。
-**`live.m3u` 与 `cctv.m3u` 现在内容相同**（同一份 56 台产物，md5 一致）。
-`cctv.m3u` 保留只是因为 APK / TVBox / 已有播放器列表里引用的是这个地址，不必改配置；
-新接入直接用 `live.m3u` 即可。每台固定 3 条备选（体积与「能流畅播放」的那版同一量级）。
+两份都是 56 台、每台 3 条，但**线路来源不同**：`live.m3u` 以 A 父种打底，`cctv.m3u` 以 B 父种 +
+自建库存打底。56 台里 **33 台的首条线路来自不同父种**，另 23 台因今天不存在「非 best-fan」的
+可用线路才公用同一条（现实上限，见 [父种冗余](#父种冗余为什么父种挂了还能播)）。
+
+保留两个地址是因为 APK / TVBox / 已有播放器列表分别引用了它们；两个都可用，随便用哪个都行。
+
+### 父种冗余（为什么父种挂了还能播）
+
+父种 = 我们抓取线路清单的上游仓库/项目。原先两份产物共用同一个父种列表，
+该父种一挂（仓停更、列表为空、CI 失败），两份产物就一起烂掉。
+
+| 父种 | 包含 | 2026-12-16 实测覆盖 | 可播率 |
+|---|---|---|---|
+| **A · best-fan** | `cn_cctv.m3u8` + `cn_province.m3u8` | 央视 18/19、卫视 31/37 | 央视 72% / 卫视 42% |
+| **B · 独立并集** | zbds（vbskycn）+ ccsh + cs3306 + bestK + hujingguang | 合计 27/58 台 | 各源 8%–48% |
+| **S · 自建库存** | `known_good.json` 里历次实测仍可播的**直链** | 覆盖 56 台 | 100%（都是验过的） |
+
+**S 是关键**：那些 `http://…/xxx.m3u8` 是 CDN / 运营商的直链，**不依赖任何仓库存活**。
+父种仓库挂了，地址照样能播——等于把「验过的线路」存了一份自备口粮。
+
+派单规则（`build_live.py` 的 `PRIORITY`）：
+
+| 产物 | 父种优先级 | 含义 |
+|---|---|---|
+| `live.m3u` | `A > B > S` | 以 best-fan 为主，B 兜底，库存垫后 |
+| `cctv.m3u` | `B > S > A` | 以独立父种 + 库存为主，best-fan 只做最后兜底 |
+
+**「父种全挂」演练结果**（2026-12-16，模拟某个父种全部下载失败后重建）：
+
+| 场景 | `live.m3u` | `cctv.m3u` |
+|---|---|---|
+| A 全挂 | 56 台 / 168 条，首条可播 100% | 56 台 / 168 条，首条可播 100% |
+| B 全挂 | 56 台 / 163 条，首条可播 100% | 56 台 / 163 条，首条可播 100% |
+
+即：**任一父种挂掉都不会「两个产物一起死」**。注意 S 库存是静态的，会随天数衰减，
+所以「父种长期挂着」的兜底期限取决于上一次 `probe_known_good.py` 跑得多近。
 
 ### 上游源（2026-12-15 实测筛选，本机国内网络，m3u8 + 首分片 TS 同步字双校验）
 
@@ -94,8 +132,10 @@ python3 .github/scripts/probe_known_good.py --inputs cctv.m3u live.m3u     --out
 ### 已知缺口（如实记录）
 
 - **CCTV-4K / CCTV-8K**：所有候选源均无可用线路（4K 公网源稀缺），产物里没有这两台。
-- **CCTV-16 奥林匹克**：上游给 8 条，实测全不可用（多为移动内网源或已死代理），产物里有台但无可用流，
-  上游恢复即自动补回。**农林卫视**首条偶尔不通（时灵时不灵），仍在台表内。
+- **CCTV-16 奥林匹克**：A 父种给的线路长期不可用，现由自建库存里验过的直链兜住；
+  库存失效后若上游仍无可用流，该台会变成「有线无流」。
+- **23 台无法做到父种分离**：今天除 best-fan 外没有任何可用的独立线路，这 23 台的两份产物
+  只能共用同一条（湖南卫视、北京卫视、江苏卫视、东方卫视 等热门台都在其中，属上游生态现实）。
 - **三沙 / 厦门卫视**：曾全灭，现版已找到可用线路。
 - 运营商内网源（`*.chinamobile.com` 等）只在对应运营商网络可用，公网直连不通。
 
@@ -104,9 +144,11 @@ python3 .github/scripts/probe_known_good.py --inputs cctv.m3u live.m3u     --out
 所有聚合逻辑集中在 **`.github/scripts/build_live.py`**（只用 Python 标准库，无需 pip）：
 
 ```bash
-# 央视 + 卫视（每台 3 条）——两个 workflow 现在都用这条
-python3 .github/scripts/build_live.py --kind all --max-lines 3 --min-channels 15 --out cctv.m3u
-python3 .github/scripts/build_live.py --kind all --max-lines 3 --min-channels 35 --out live.m3u
+# live.m3u —— 主父种 A（best-fan）
+python3 .github/scripts/build_live.py --kind all --profile a --max-lines 3 --min-channels 35 --out live.m3u
+
+# cctv.m3u —— 主父种 B（独立并集 + 自建库存）
+python3 .github/scripts/build_live.py --kind all --profile b --max-lines 3 --min-channels 15 --out cctv.m3u
 ```
 
 脚本职责：多源下载合并 → 频道名归一化（`CCTV-1 (1080p)` / `cctv1hd` / `CCTV1 综合` 归为同一台）
