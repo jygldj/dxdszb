@@ -958,7 +958,7 @@
   ],
   "lives": [
     {
-      "name": "📡道玄直播",
+      "name": "📡道玄cctv",
       "type": 0,
       "url": "https://dxdszb.pages.dev/cctv.m3u",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
@@ -966,7 +966,7 @@
       "timeout": 10
     },
     {
-      "name": "📡道玄电视 ",
+      "name": "📡道玄live ",
       "type": 0,
       "url": "https://dxdszb.pages.dev/live.m3u",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
@@ -974,7 +974,7 @@
       "timeout": 10
     },
     {
-      "name": "咪咕TV直播",
+      "name": "TV本地",
       "type": 1,
       "url": "https://dxdszb.pages.dev/dxds.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
@@ -982,15 +982,15 @@
       "timeout": 10
     },
     {
-      "name": "易发直播",
+      "name": "移动itv",
       "type": 1,
-      "url": "https://dxdszb.pages.dev/yifa.txt",
+      "url": "https://dxdszb.pages.dev/itv.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
       "playerType": 2,
       "timeout": 10
     },
     {
-      "name": "原易发直播",
+      "name": "易发在线",
       "type": 1,
       "url": "https://ghproxy.icu/github.com/fafa002/yf2025/blob/main/yiyifafa.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
