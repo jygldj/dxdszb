@@ -983,10 +983,19 @@
     },
     {
       "name": "易发直播",
+      "type": 1,
+      "url": "https://dxdszb.pages.dev/yifa.txt",
+      "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "playerType": 2,
+      "timeout": 10
+    },
+    {
+      "name": "原易发直播",
+      "type": 1,
       "url": "https://ghproxy.icu/github.com/fafa002/yf2025/blob/main/yiyifafa.txt",
-      "header": {
-        "User-Agent": "okhttp/5.1.0"
-      }
+      "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "playerType": 2,
+      "timeout": 10
     },
     {
       "name": "📻听电视",
