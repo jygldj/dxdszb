@@ -48,6 +48,31 @@ LOGO_BASE = 'https://gitee.com/mytv-android/myTVlogo/raw/main/img/'
 #                       央视 7/21、卫视 20/37，合计 27/58 台可播  ← 上限只有这些
 # 因此：live.m3u 以 A 为主、B 为备；cctv.m3u 以 B 为主、A 为备。
 # 这样 A 挂了 live.m3u 仍剩 B 的线路、B 挂了 cctv.m3u 仍剩 A 的线路，不再「一起死」。
+_KG_ID = {}          # 台内部 key -> tvg-id，build() 启动时填充（供库加载器用）
+
+# 标准显示名 -> tvg-id（cctv.txt 里写的是 "CCTV-1 综合" 这种全名，norm_key 认不出带后缀的中文）
+_DISPLAY_TID = {}
+
+
+def _build_alias():
+    if _DISPLAY_TID:
+        return
+    for row in CCTV_ORDER:
+        _DISPLAY_TID[row[1]] = row[2]      # "CCTV-1 综合" -> "CCTV1"
+        _DISPLAY_TID[row[0]] = row[2]      # "cctv1"        -> "CCTV1"
+    for w in WS_ORDER:
+        _DISPLAY_TID[w] = w
+
+
+def resolve_tid(name):
+    """频道名 -> tvg-id：先查标准名表，再走 norm_key 兜底。"""
+    _build_alias()
+    n = (name or '').strip()
+    if n in _DISPLAY_TID:
+        return _DISPLAY_TID[n]
+    k = norm_key(n)
+    return _KG_ID.get(k, k)
+
 FAMILIES = {
     'A': [
         ('bestfan_cctv', 'https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8'),
@@ -286,6 +311,108 @@ def norm_key(name):
     return ''
 
 
+def load_cctv_txt(path=None):
+    """读用户本地测速工具产出的 cctv.txt（txt 格式：`台名,url`，`组名,#genre#`）。
+
+    为什么用它：Actions 在海外测不出国内实况，而这份 txt 是**用户本机实测过滤过**的
+    （测速工具已按「m3u8 + 分片」筛掉死的），是最可信的 B 轨判活依据。
+    格式示例：
+        央视频道,#genre#
+        CCTV-1 综合,http://221.7.175.154:8445/tsfile/live/1000_1.m3u8?key=...
+    返回 {tvg-id: [url, ...]}，保持文件内顺序；文件不存在返回 None。
+    """
+    if path is None:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for cand in (os.path.join(here, '..', '..', 'cctv.txt'),
+                     os.path.join(here, 'cctv.txt'),
+                     'cctv.txt'):
+            if os.path.exists(cand):
+                path = cand
+                break
+    if not path or not os.path.exists(path):
+        return None
+    out = {}
+    cur_group = None
+    try:
+        for raw in open(path, encoding='utf-8', errors='replace'):
+            line = raw.strip()
+            if not line or line.startswith('//'):
+                continue
+            if line.endswith('#genre#'):
+                cur_group = line.replace(',#genre#', '')
+                continue
+            if ',' not in line:
+                continue
+            name, url = line.split(',', 1)
+            url = url.strip()
+            if not url.lower().startswith(('http://', 'https://')):
+                continue
+            _build_alias()
+            tid = resolve_tid(name)
+            if not tid:
+                continue
+            out.setdefault(tid, [])
+            if url not in out[tid]:
+                out[tid].append(url)
+        log('已载入 cctv.txt（本地测速结果）：%d 台 / %d 条'
+            % (len(out), sum(len(v) for v in out.values())))
+        return out or None
+    except Exception as e:
+        log('::warning::cctv.txt 读取失败（%s）' % e)
+        return None
+
+
+def load_stock_b(path=None):
+    """读 B 轨专属补充库存 stock_b.json（{tvg-id: [url, ...]}）。
+
+    来源：维护者本地针对「B 轨全无可用线路的台」做的一轮定向探测结果。
+    与 cctv.txt 的区别：cctv.txt 是用户测速工具对整份 cctv.m3u 的过滤结果，
+    stock_b.json 是对缺台做的补洞，两者都只含 B 轨（非 cmsrict）地址。
+    """
+    if path is None:
+        here = os.path.dirname(os.path.abspath(__file__))
+        for cand in (os.path.join(here, '..', '..', 'stock_b.json'),
+                     os.path.join(here, 'stock_b.json'),
+                     'stock_b.json'):
+            if os.path.exists(cand):
+                path = cand
+                break
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        d = json.load(open(path, encoding='utf-8'))
+        d = {k: v for k, v in d.items() if v}
+        log('已载入 stock_b.json（B 轨补洞库存）：%d 台 / %d 条'
+            % (len(d), sum(len(v) for v in d.values())))
+        return d
+    except Exception as e:
+        log('::warning::stock_b.json 读取失败（%s）' % e)
+        return None
+
+
+def merge_stock(kg, txt_ch):
+    """把本地测速结果（cctv.txt）合并进库存：实测优先，原有库存其后退。"""
+    if not txt_ch:
+        return kg
+    if kg is None:
+        kg = {'generated': 'cctv.txt', 'channels': {}, 'dead': []}
+    ch = {}
+    for tid, urls in (kg.get('channels') or {}).items():
+        keep = [u for u in urls if host_track(u) == 'b']     # 只留 B 轨地址
+        if keep:
+            ch[tid] = keep
+    dead = set(kg.get('dead') or [])
+    for tid, urls in txt_ch.items():
+        old = []
+        merged = list(urls) + [u for u in old if u not in urls]
+        ch[tid] = merged
+        dead -= set(urls)          # 本地刚测活，撤销历史“死”标记
+    kg = dict(kg)
+    kg['channels'] = ch
+    kg['dead'] = sorted(dead)
+    return kg
+
+
 def load_known_good(path=None):
     """读 known_good.json。缺失就返回 None（退回上游顺序）。"""
     if path is None:
@@ -350,6 +477,8 @@ def inject_stock(buckets, kg, key_to_tid, profile, limit=3):
                 continue
             if host_track(u) != profile:          # 跨轨地址一律不要
                 continue
+            if not is_stream_url(u):              # 网页/播放页不要
+                continue
             cur.append((u, [], fam, 'stock'))
             have.add(u)
             n += 1
@@ -376,6 +505,34 @@ def inject_shangyan(buckets, order, key_to_tid, limit=1):
     if added:
         log('shangyan 直链注入 %d 台（A 轨专用，静态直链不依赖上游）' % added)
     return added
+
+
+# 网页/播放入口（不是流地址）：结构性剔除，无需联网判断
+_WEB_URL_PAT = re.compile(
+    r'(^https?://(www\.)?yangshipin\.cn/tv/home)'      # 央视频网页首页
+    r'|(\.swf($|\?))'                                   # Flash 播放器
+    r'|(videojs\.php)'                                  # iframe 包装页
+    r'|(^https?://player\.cntv\.cn/)',                  # 央视网播放器页
+    re.I)
+
+
+def is_stream_url(u):
+    """粗略判断一条地址是否可能是流（剔除网页/播放页这类假地址）。
+
+    背景：部分聚合源会把「央视频网页首页」「Flash 播放器」当频道地址塞进 m3u，
+    播放器打开只会得到一个 HTML 页面，等于把该台的首条直接废掉。
+    实测依据（2026-12-16）：
+      www.yangshipin.cn/tv/home  → Content-Type: text/html
+      player.cntv.cn/*.swf       → application/x-shockwave-flash
+      videojs.php?id=<m3u8>      → text/html（iframe 包装）
+      iptv.catvod.com/catvod.php → application/vnd.apple.mpegurl（真流，保留）
+    """
+    if not u:
+        return False
+    lw = u.lower()
+    if not lw.startswith(('http://', 'https://')):
+        return False
+    return not _WEB_URL_PAT.search(u)
 
 
 def _host_is_ip(u):
@@ -466,7 +623,17 @@ def build(kind, max_lines, min_channels, out_path, profile="a"):
     buckets = {}   # key -> [(url, opt)]
     order = []     # 首次出现的顺序（用于全量模式补台）
     seen_url = set()
+    drop_web = set()          # 被判定为网页/播放页而剔除的地址
+    kg_id = {row[0]: row[2] for row in CCTV_ORDER}      # 内部 key -> tvg-id
+    for w in WS_ORDER:
+        kg_id[w] = w
+    globals()['_KG_ID'] = kg_id                          # 供 load_cctv_txt 做名字映射
+
     kg = load_known_good()
+    if profile == 'b':
+        # B 轨判活来源按可信度排序：用户本地测速 cctv.txt > 定向补洞 stock_b.json > 旧 known_good
+        kg = merge_stock(kg, load_cctv_txt())
+        kg = merge_stock(kg, load_stock_b())
     own = OWN.get(profile, OWN['a'])
 
     for fam, src_name, src in SOURCES:
@@ -487,6 +654,10 @@ def build(kind, max_lines, min_channels, out_path, profile="a"):
                 continue
             if kind == 'cctv' and not is_cctv:
                 continue
+            # 结构性过滤：网页/播放页不是流，直接不收
+            if not is_stream_url(e['url']):
+                drop_web.add(e['url'])
+                continue
             # 零交叉：只采纳「归属本轨」的 host，另一轨的线路一概不收
             if host_track(e['url']) != profile:
                 continue
@@ -500,9 +671,6 @@ def build(kind, max_lines, min_channels, out_path, profile="a"):
             buckets[key].append((e['url'], e['opt'], fam, src_name))
 
     # ---------- 自建库存 + 按父种优先级/实测结果重排 ----------
-    kg_id = {row[0]: row[2] for row in CCTV_ORDER}      # 内部 key -> tvg-id
-    for w in WS_ORDER:
-        kg_id[w] = w
     if profile == 'a':
         inject_shangyan(buckets, order, kg_id)      # 静态直链排最前
     inject_stock(buckets, kg, kg_id, profile)
@@ -510,6 +678,9 @@ def build(kind, max_lines, min_channels, out_path, profile="a"):
     for key in list(buckets):
         tid = kg_id.get(key, key)
         buckets[key] = order_lines(buckets[key], tid, kg, max_lines, prio)
+
+    if drop_web:
+        log('剔除网页型假地址 %d 条（yangshipin 网页/swf/videojs 等）' % len(drop_web))
 
     # ---------- 输出 ----------
     lines = ['#EXTM3U x-tvg-url="%s"' % EPG_URL]

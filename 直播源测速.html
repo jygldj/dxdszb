@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="eHgveXcjVYRkGHb5QBR0d0">
+<head data-page-node-id="omHuO6pCaqxMkDZDL4hRYm">
+<meta charset="UTF-8" data-page-node-id="39YFHaWErkSqs3syP6wkCj">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="9Gr5iEzLDWEoQDiMOAXtHs">
+<title id="pageTitle">直播源测速 · 浏览器版</title>
+<style>
+  :root{
+    --bg:#0e1726; --panel:#16223a; --ink:#e8eef7; --sub:#9fb2cc;
+    --red:#c0392b; --gold:#d4af37; --green:#27ae60; --line:#26344f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    padding:18px;line-height:1.6}
+  h1{font-size:20px;margin:0 0 4px;color:var(--gold);letter-spacing:1px}
+  .tip{color:var(--sub);font-size:13px;margin-bottom:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:14px;margin-bottom:14px}
+  label{display:inline-block;margin-right:10px;color:var(--sub);font-size:13px}
+  input[type=number]{width:64px;background:#0c1424;color:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+  textarea,input[type=file]{width:100%;background:#0c1424;color:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px}
+  textarea{height:120px;resize:vertical}
+  button{background:var(--red);color:#fff;border:0;border-radius:8px;
+    padding:9px 18px;font-size:14px;cursor:pointer;margin-right:8px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:#24344f}
+  .bar{height:10px;background:#0c1424;border:1px solid var(--line);border-radius:6px;
+    overflow:hidden;margin:10px 0}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red))}
+  .stat{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+  .stat b{color:var(--gold);font-size:18px}
+  .ok{color:var(--green)} .drop{color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:5px 7px;text-align:left}
+  th{background:#1b2942;color:var(--gold)}
+  .log{max-height:240px;overflow:auto;background:#0c1424;border:1px solid var(--line);
+    border-radius:6px;padding:8px;font-size:12px;font-family:monospace;color:var(--sub)}
+  .warn{color:var(--gold);font-size:13px;border-left:3px solid var(--gold);
+    padding:6px 10px;background:#1a2410;margin:8px 0}
+</style>
+</head>
+<body data-page-node-id="bcOcVgckn3xWHZD5eHJ122">
+<h1 id="pageTitle1" data-page-node-id="pygtiFCjVdRtNBFbDJdsIf">直播源测速 · 浏览器版</h1>
+<div class="tip" id="tip1" data-page-node-id="ADIjSIRxLW8hZUDbOQJieU">纯前端 · 免命令行 · 双击本文件即用。支持 txt / m3u 导入导出，超时即丢弃。</div>
+
+<div class="warn" data-page-node-id="NgX2crdAvLlT4u19ygX7xi">打开方式：请直接<b data-page-node-id="NWmqlcsS5ZrUbptGxTblST">双击本 HTML</b>（file:// 协议）。切勿放到 https 站点打开，否则 http 直播源会被「混合内容」策略全部拦截。</div>
+
+<div class="panel" data-page-node-id="bZNLfGPEhQ2wHGTpXe2iCh">
+  <div style="margin-bottom:8px" data-page-node-id="jlmU1aL2rHwrW2jfrGcFXg">
+    <label data-page-node-id="3iYtmUy3ELgZQfJTJMAKpJ">① 上传文件：</label><input type="file" id="file" accept=".txt,.m3u" data-page-node-id="gBWIgRJ9CYY0kPOuAE3m8o">
+    <span style="color:var(--sub);font-size:12px" data-page-node-id="She7cYA2Gt3lHLf2fdnvLc">或粘贴下方文本框</span>
+  </div>
+  <textarea id="txt" placeholder="粘贴直播源内容：TVBox txt（组名,#genre# 结构）或 M3U（#EXTINF 结构）"></textarea>
+  <div style="margin-top:8px" data-page-node-id="NxdVBsThm8aUTpIrTvRWen">
+    <label data-page-node-id="FSJBmHrIFQcVhobxLOqSWP">咪咕阈值(秒)</label><input type="number" id="miguTo" value="6" step="0.5" min="1" data-page-node-id="vyBGcD6YlDNz1Zjm0ydojw">
+    <label data-page-node-id="1hIXlEWAGAxfF1wXXhGQc6">其它阈值(秒)</label><input type="number" id="otherTo" value="4" step="0.5" min="1" data-page-node-id="YUdO6UNifZWGuu1xozorDk">
+    <label data-page-node-id="xfOnuDxcm2Ms6ducrcwi2X">并发数</label><input type="number" id="workers" value="30" min="1" max="80" data-page-node-id="ELL6xGMnLSI3BEExXHbGle">
+  </div>
+  <div style="margin-top:10px">
+    <label>导出前缀</label><input type="text" id="prefix" value="merged_live_regrouped_speedtest" style="width:240px;background:#0c1424;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px">
+    <label>去重方式</label>
+    <select id="dedup" style="background:#0c1424;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px">
+      <option value="none">不处理（保留全部）</option>
+      <option value="url">按 URL 去重（同链只留首条）</option>
+      <option value="row">按 组+名+URL 整行去重</option>
+    </select>
+  </div>
+  <details style="margin-top:8px;color:var(--sub);font-size:13px">
+    <summary style="cursor:pointer">高级：自定义阈值规则（按 频道名 / URL 关键字匹配，可选）</summary>
+    <div style="margin-top:8px">
+      <div id="ruleList"></div>
+      <button type="button" id="addRule" class="ghost" style="margin-top:6px;padding:6px 12px">＋ 添加规则</button>
+      <div style="color:var(--sub);font-size:12px;margin-top:8px;line-height:1.8">
+        规则用法：点「＋ 添加规则」，每行一条=〔匹配字段〕+〔关键字〕+〔阈值(秒)〕。<br>
+        · 频道名关键字：建议 2–4 字（如「北京」、「重」），命中该频道即用此阈值；<br>
+        · URL 关键字：建议 6–10 字符（如「miguvideo」），命中该链接即用此阈值；<br>
+        · 未命中任何规则，回落上方「其它阈值」；咪咕恒用「咪咕阈值」。
+      </div>
+    </div>
+  </details>
+  <div style="margin-top:12px" data-page-node-id="XkbTCRd5WjMKcx3EMUzQyX">
+    <button id="start" data-page-node-id="KKcHP7RuEZBQ3FR3zFKaT3">▶ 开始测速</button>
+    <button id="stop" class="ghost" disabled data-page-node-id="stopBtn">🛑 终止</button>
+    <button id="exportTxt" class="ghost" disabled data-page-node-id="KLy3dqFcEesM0YfhuRApkh">⬇ 导出合格清单</button>
+    <button id="exportM3u" class="ghost" disabled data-page-node-id="82VpGGzBGfhF3m4kFhq1Gr">⬇ 导出 M3U</button>
+  </div>
+</div>
+
+<div class="panel" data-page-node-id="1bgN5E08VNhFE8ObyonRrW">
+  <div class="bar" data-page-node-id="MfevtzKFDePHKcGrPO7cyi"><i id="barFill" data-page-node-id="AnF9IHCmJrSssUAyIEaQI5"></i></div>
+  <div class="stat" data-page-node-id="WzX53XKIGuOrHgWlm9IBGx">
+    <span data-page-node-id="GxwlrF5DWdO0oLi5cUEaDo">进度 <b id="sDone" data-page-node-id="CrgTqCvbWXPyA7e5J5nXxE">0</b>/<span id="sTotal" data-page-node-id="aH2Pkoqga4HmpGw69rufms">0</span></span>
+    <span class="ok" data-page-node-id="pH0TLLks0K47y4RvV1y2tr">合格 <b id="sOk" data-page-node-id="ZBEjpSJs6hhXPve1seBhbj">0</b></span>
+    <span class="drop" data-page-node-id="X5kNwESjVWuOdGTdXHmy5Z">丢弃 <b id="sDrop" data-page-node-id="ocFTdXo62blejOmlLjVo37">0</b></span>
+    <span data-page-node-id="P9SEwxoNE3vgKLYanTklrg">咪咕合格 <b id="sMiguOk" data-page-node-id="23dbizeZVSnXlrd3TVNXN3">0</b></span>
+    <span data-page-node-id="Hpv64rgF5orIG5CCZ6oqLF">其它合格 <b id="sOtherOk" data-page-node-id="XnOVRKfgNl3dUPpsXslQES">0</b></span>
+    <span data-page-node-id="qkpctzgMKfGVA6sK6menOZ">耗时 <b id="sTime" data-page-node-id="2DKglTeZBh3vyKAn2BLmXD">0.0</b>s</span>
+  </div>
+</div>
+
+<div class="panel" data-page-node-id="BMouCaLPBN8LYPnOIQHDY3">
+  <div id="warnBox" data-page-node-id="TD8MnlXfYpyENAq4ehbiNF"></div>
+  <div id="log" class="log" data-page-node-id="YFlnoJoJDfWD4dXYR40Prm"></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CONFIG = {
+  brand: "直播源测速",
+  tip: "纯前端 · 免命令行 · 双击本文件即用。咪咕线路默认 6s，其它默认 4s；可在「高级」按频道名 / URL 关键字设自定义阈值。支持 txt / m3u 导入与导出。"
+};
+const isMigu = (url, gname) =>
+  /mg\.cttv\.vip|miguvideo\.com|migu/i.test(url) || (gname||"").includes("咪咕");
+
+function parseTxt(text){
+  const groups = []; let cur = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("//")) continue;
+    if (line.endsWith(",#genre#")) { cur = {name: line.slice(0,-7), channels: []}; groups.push(cur); }
+    else if (cur && line.includes(",")) {
+      const i = line.indexOf(",");
+      cur.channels.push({
+        name: line.slice(0,i).trim(), url: line.slice(i+1).trim(),
+        ok:false, el:0, err:"", gname:cur.name,
+        attrs:{tvgId:"", tvgLogo:"", tvgName:""}
+      });
+    }
+  }
+  return groups;
+}
+
+function parseM3u(text){
+  const groups = [];
+  let pending = null;
+  const findGroup = name => {
+    let g = groups.find(x => x.name === name);
+    if (!g) { g = {name, channels:[]}; groups.push(g); }
+    return g;
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#EXTM3U")) continue;
+    if (line.startsWith("#EXTINF")) {
+      const g = (line.match(/group-title="([^"]*)"/)||[])[1] || "未分组";
+      const attrs = {
+        tvgId:   (line.match(/tvg-id="([^"]*)"/)||[])[1] || "",
+        tvgLogo: (line.match(/tvg-logo="([^"]*)"/)||[])[1] || "",
+        tvgName: (line.match(/tvg-name="([^"]*)"/)||[])[1] || ""
+      };
+      const name = (line.split(",").pop()||"").trim() || attrs.tvgName || "未命名";
+      pending = {name, url:"", ok:false, el:0, err:"", gname:g, attrs};
+    } else if (line.startsWith("#")) {
+      continue;
+    } else if (pending) {
+      pending.url = line;
+      findGroup(pending.gname).channels.push(pending);
+      pending = null;
+    }
+  }
+  return groups;
+}
+
+function parseInput(text){
+  if (/#EXTM3U|#EXTINF/i.test(text)) return parseM3u(text);
+  return parseTxt(text);
+}
+
+function charLen(s){ return Array.from(s).length; }
+
+function logMsg(msg){
+  const d = document.createElement("div");
+  d.textContent = msg;
+  $("log").appendChild(d);
+}
+
+function buildRules(){
+  const rows = Array.from(document.querySelectorAll("#ruleList .ruleRow"));
+  const out = [];
+  for (const r of rows){
+    const field = r.querySelector(".rField").value;
+    const key = (r.querySelector(".rKey").value || "").trim();
+    const to = parseFloat(r.querySelector(".rTo").value);
+    if (!key || isNaN(to)) continue;
+    const min = field === "name" ? 2 : 6;
+    const max = field === "name" ? 4 : 10;
+    const len = charLen(key);
+    if (len < min || len > max)
+      logMsg("⚠ 规则关键字「" + key + "」长度 " + len + "，建议 " + min + "–" + max + "，仍按此规则执行");
+    out.push({field, key, to});
+  }
+  return out;
+}
+
+function getTimeout(url, name, gname, miguTo, otherTo, rules){
+  if (isMigu(url, gname)) return miguTo;
+  for (const r of rules){
+    if (r.field === "name" && name.indexOf(r.key) !== -1) return r.to;
+    if (r.field === "url"  && url.indexOf(r.key)  !== -1) return r.to;
+  }
+  return otherTo;
+}
+
+function addRuleRow(field, key, to){
+  field = field || "name"; key = key || ""; to = (to === undefined ? 6 : to);
+  const div = document.createElement("div");
+  div.className = "ruleRow";
+  div.style.cssText = "display:flex;gap:6px;align-items:center;margin-bottom:6px";
+  div.innerHTML =
+    '<select class="rField" style="background:#0c1424;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px">' +
+      '<option value="name">频道名</option><option value="url">URL</option></select>' +
+    '<input class="rKey" type="text" placeholder="关键字" value="' + key + '" style="width:170px;background:#0c1424;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px">' +
+    '<label style="color:var(--sub);font-size:13px">阈值(s)</label>' +
+    '<input class="rTo" type="number" value="' + to + '" step="0.5" min="1" style="width:64px;background:#0c1424;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px">' +
+    '<button type="button" class="rDel ghost" style="padding:4px 10px">✕</button>';
+  div.querySelector(".rField").value = field;
+  div.querySelector(".rDel").onclick = () => div.remove();
+  $("ruleList").appendChild(div);
+}
+$("addRule").onclick = () => addRuleRow();
+
+async function measure(ch, to){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), to*1000);
+  const t0 = performance.now();
+  try {
+    // no-cors：绕过同源策略，只判「阈值内是否响应」（可读不可见），精确等价「可达+首响速度」
+    await fetch(ch.url, {mode:"no-cors", cache:"no-store", signal: ctrl.signal});
+    ch.el = +((performance.now()-t0)/1000).toFixed(2);
+    ch.ok = true; ch.err = "";
+  } catch(e) {
+    ch.el = +((performance.now()-t0)/1000).toFixed(2);
+    ch.ok = false;
+    ch.err = (e && e.name === "AbortError") ? "超时" : ("拦截/失败:" + (e && e.message ? e.message : e));
+  } finally { clearTimeout(timer); }
+}
+
+async function runPool(items, worker, conc){
+  let i = 0;
+  const runners = Array.from({length: Math.min(conc, items.length)}, async () => {
+    while (!stopFlag && i < items.length) { const idx = i++; await worker(items[idx]); }
+  });
+  await Promise.all(runners);
+}
+
+let groups = [], running = false, stopFlag = false;
+
+$("start").onclick = async () => {
+  if (running) return;
+  stopFlag = false;
+  const text = $("txt").value.trim() || (window._fileText || "");
+  if (!text) { alert("请先上传文件或粘贴文本"); return; }
+  groups = parseInput(text);
+
+  const dedupMode = $("dedup").value;
+  if (dedupMode !== "none") {
+    const seen = new Set();
+    for (const g of groups) {
+      g.channels = g.channels.filter(c => {
+        const key = dedupMode === "url" ? c.url : `${g.name}|${c.name}|${c.url}`;
+        if (seen.has(key)) return false;
+        seen.add(key); return true;
+      });
+    }
+  }
+
+  const all = [];
+  for (const g of groups) for (const c of g.channels) { c.ok = false; all.push([c, g.name]); }
+  if (!all.length) { alert("未解析到任何频道"); return; }
+
+  const miguTo = parseFloat($("miguTo").value), otherTo = parseFloat($("otherTo").value);
+  const conc = Math.max(1, Math.min(80, parseInt($("workers").value) || 30));
+  $("sTotal").textContent = all.length;
+  let done = 0, ok = 0, drop = 0, miguOk = 0, otherOk = 0;
+  const tStart = performance.now();
+  running = true; $("start").disabled = true; $("stop").disabled = false;
+  $("exportTxt").disabled = true; $("exportM3u").disabled = true;
+  $("warnBox").innerHTML = "";
+  $("log").innerHTML = "";
+  const advRules = buildRules();
+
+  await runPool(all, async ([ch, gname]) => {
+    await measure(ch, getTimeout(ch.url, ch.name, gname, miguTo, otherTo, advRules));
+    done++;
+    if (ch.ok) { ok++; if (isMigu(ch.url,gname)) miguOk++; else otherOk++; }
+    else drop++;
+    if (done % 5 === 0 || done === all.length) {
+      $("sDone").textContent = done; $("sOk").textContent = ok; $("sDrop").textContent = drop;
+      $("sMiguOk").textContent = miguOk; $("sOtherOk").textContent = otherOk;
+      $("sTime").textContent = ((performance.now()-tStart)/1000).toFixed(1);
+      $("barFill").style.width = (100*done/all.length).toFixed(1) + "%";
+    }
+    if (done <= 40 && !ch.ok) {
+      const d = document.createElement("div");
+      d.textContent = `✗ ${gname} | ${ch.name} | ${ch.err} (${ch.el}s)`;
+      $("log").appendChild(d);
+    }
+  }, conc);
+
+  const stopped = stopFlag;
+  const tested = ok + drop;
+  const rate = tested ? Math.round(ok*100/tested) : 0;
+  const sum = document.createElement("div");
+  sum.innerHTML = `<b style="color:var(--gold)">${stopped ? "测速已终止" : "测速完成"}</b> 总 ${all.length} · 已测 ${tested} · 合格 ${ok}（咪咕${miguOk}/其它${otherOk}）· 丢弃 ${drop} · 合格率 ${rate}%${stopped ? "（部分完成，仅导出已测合格项）" : ""}`;
+  $("log").prepend(sum);
+  $("exportTxt").disabled = false; $("exportM3u").disabled = false;
+  $("stop").disabled = true;
+  running = false; $("start").disabled = false;
+  if (drop > ok) {
+    $("warnBox").innerHTML = '<div class="warn">⚠️ 丢弃数大于合格数，疑似浏览器 file:// 跨域 fetch 被拦截（非真超时）。请改用本地 http 服务器打开本页：在本文件目录执行 <code>python -m http.server 8000</code> 后访问 http://localhost:8000/直播源测试.html</div>';
+  }
+};
+
+$("stop").onclick = () => {
+  if (!running) return;
+  stopFlag = true;
+  logMsg("⛔ 已请求终止，正在收尾在途请求（最多等待当前并发批次超时）…");
+};
+
+function download(content, name){
+  const blob = new Blob([content], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+$("exportTxt").onclick = () => {
+  const miguTo = $("miguTo").value, otherTo = $("otherTo").value;
+  const prefix = ($("prefix").value || "speedtest").trim() || "speedtest";
+  let out = `// 测速过滤 | 咪咕${miguTo}s 其它${otherTo}s | 来源 直播源测试.html\n`;
+  for (const g of groups) {
+    const kept = g.channels.filter(c => c.ok);
+    if (kept.length) {
+      out += `${g.name},#genre#\n`;
+      for (const c of kept) out += `${c.name},${c.url}\n`;
+    }
+  }
+  download(out, prefix + ".txt");
+};
+
+$("exportM3u").onclick = () => {
+  const prefix = ($("prefix").value || "speedtest").trim() || "speedtest";
+  let out = "#EXTM3U\n";
+  for (const g of groups) {
+    const kept = g.channels.filter(c => c.ok);
+    if (!kept.length) continue;
+    for (const c of kept) {
+      const a = c.attrs || {};
+      const id   = a.tvgId   ? ` tvg-id="${a.tvgId}"`     : "";
+      const logo = a.tvgLogo ? ` tvg-logo="${a.tvgLogo}"` : "";
+      const tn   = a.tvgName ? ` tvg-name="${a.tvgName}"` : "";
+      out += `#EXTINF:-1${id}${logo}${tn} group-title="${g.name}",${c.name}\n${c.url}\n`;
+    }
+  }
+  download(out, prefix + ".m3u");
+};
+
+$("file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { window._fileText = r.result; $("txt").value = r.result; };
+  r.readAsText(f, "utf-8");
+};
+
+$("pageTitle").textContent = CONFIG.brand + " · 浏览器版";
+$("pageTitle1").textContent = CONFIG.brand + " · 浏览器版";
+$("tip1").textContent = CONFIG.tip;
+</script>
+</body>
+</html>

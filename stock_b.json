@@ -1,0 +1,34 @@
+{
+ "海南卫视": [
+  "http://183.11.239.36:808/hls/124/index.m3u8"
+ ],
+ "云南卫视": [
+  "http://124.90.45.52:9901/tsfile/live/0119_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+ "陕西卫视": [
+  "http://45.192.97.170:8880/play/1878.m3u8",
+  "http://124.90.45.52:9901/tsfile/live/0136_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "http://cssbyd.imwork.net:8082/hls/42/index.m3u8"
+ ],
+ "宁夏卫视": [
+  "http://124.90.45.52:9901/tsfile/live/0139_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+ "厦门卫视": [
+  "http://183.11.239.36:808/hls/17/index.m3u8"
+ ],
+ "安徽卫视": [
+  "http://45.192.97.170:8880/play/1862.m3u8"
+ ],
+ "重庆卫视": [
+  "http://45.192.97.170:8880/play/1877.m3u8",
+  "http://124.90.45.52:9901/tsfile/live/0142_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+ "贵州卫视": [
+  "http://218.104.239.114:9901/tsfile/live/0120_1.m3u8?key=txiptv&playlive=1&authid=0",
+  "http://124.90.45.52:9901/tsfile/live/0120_1.m3u8?key=txiptv&playlive=1&authid=0"
+ ],
+ "三沙卫视": [
+  "http://183.11.239.36:808/hls/76/index.m3u8",
+  "http://45.192.97.170:8880/play/1853.m3u8"
+ ]
+}
