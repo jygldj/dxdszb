@@ -467,7 +467,21 @@ class Bili:
 
     @staticmethod
     def find_cookie_in_py():
-        """从同目录 py/哔哩.py 里复用现成 cookie（兜底方案）"""
+        """优先读本地 bili_cookie07.txt / bili_cookie.txt，再退回 py/哔哩.py 里的现成 cookie"""
+        _here = os.path.dirname(os.path.abspath(__file__))
+        for _f in (os.path.join(_here, 'bili_cookie07.txt'),
+                   os.path.join(_here, '..', 'bili_cookie07.txt'),
+                   os.path.join(_here, 'bili_cookie.txt'),
+                   os.path.join(_here, '..', 'bili_cookie.txt')):
+            try:
+                if not os.path.exists(_f):
+                    continue
+                _s = open(_f, encoding='utf-8', errors='ignore').read()
+                _ck = _s.strip().strip('"\'').replace(' ', '').replace('\r', '').replace('\n', '')
+                if 'SESSDATA=' in _ck:
+                    return _ck
+            except Exception:
+                continue
         cands = []
         try:
             here = os.path.dirname(os.path.abspath(__file__))

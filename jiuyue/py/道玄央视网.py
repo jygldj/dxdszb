@@ -30,6 +30,8 @@ import time
 import random
 import struct
 import datetime
+import threading
+import urllib.parse as _parse
 from base64 import b64encode, b64decode
 import requests
 from urllib3 import disable_warnings
@@ -40,6 +42,235 @@ disable_warnings()
 API = 'https://api.cntv.cn'
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
 YSP_UA = 'qqlive'
+
+
+# ==================== 本地中转服务（学习「📱央视ᵖʸ｜聚合」） ====================
+# 为什么必须中转（2026-12 实测结论，直链播放必黑屏）：
+#   ① ysp 的 playurl token 是一次性的：同一 token 取过一遍 m3u8，再取即 403。
+#      旧实现把 token 直接交给播放器（自己还会先 probe 一次把 token 用掉），
+#      播放器再去取清单一律 403 —— 表现为"能拿到地址但播不了"。
+#   ② CDN 节点两套行为：hlsliveali-cdn 节点分片可取（可重复取、不校验 Referer）；
+#      live-dtocnc-cdn 节点 m3u8 能出但分片一律 403。必须按"分片实测"筛节点。
+#   ③ 播放器取分片时的 header / Range 不可控。
+# 聚合源的做法：在 127.0.0.1 起中转服务，播放器只跟本地说话，本源自己带 header 取清单与分片。
+# 这里照搬同一套：/pl/<台码>/<档位>.m3u8 返回重写后的清单，/seg/<b64url> 转发分片。
+
+_PL_TTL = 8.0
+_PL_CACHE = {}
+_PL_STALE = {}
+_PL_LOCKS = {}
+_PL_LOCKS_GUARD = threading.Lock()
+_KEEP = {}
+_WARMER = {'thread': None, 'lock': threading.Lock()}
+# 冷却：连续取流失败不再狂重试（央视频按 IP 限流，自己刷会把自己刷封）
+_COOL = {'until': 0.0, 'fails': 0}
+_SRV = {'port': None, 'err': None, 'lock': threading.Lock()}
+_SPIDER = None
+_RELAY_SESSION = None
+_RELAY_SESSION_LOCK = threading.Lock()
+
+
+def _relay_session():
+    """中转专用会话。与 Spider 的 ysp 会话分开：destroy（切源时）不会中断正在播放的流。"""
+    global _RELAY_SESSION
+    s = _RELAY_SESSION
+    if s is None:
+        with _RELAY_SESSION_LOCK:
+            if _RELAY_SESSION is None:
+                s = requests.Session()
+                s.verify = False
+                s.headers.update({'User-Agent': YSP_UA, 'Connection': 'Keep-Alive'})
+                _RELAY_SESSION = s
+            s = _RELAY_SESSION
+    return s
+
+
+def _pl_lock(ch):
+    """每频道一把锁：不同台的取流互不阻塞（全局单锁会让切台时 502）。"""
+    with _PL_LOCKS_GUARD:
+        lk = _PL_LOCKS.get(ch)
+        if lk is None:
+            lk = _PL_LOCKS[ch] = threading.Lock()
+        return lk
+
+
+def _b64e(s):
+    raw = b64encode(s.encode('utf-8')).decode('ascii')
+    return raw.replace('+', '-').replace('/', '_').rstrip('=')
+
+
+def _b64d(s):
+    raw = s.replace('-', '+').replace('_', '/')
+    raw += '=' * (-len(raw) % 4)
+    return b64decode(raw).decode('utf-8')
+
+
+def _alt_host(url):
+    """同一 CDN 的备用主机：live-xxx ↔ bklive-xxx（聚合源的分片隔备手法）。
+
+    部分节点清单里的分片指向 live-xxx 会 403，改成 bklive-xxx 同路径即可取。
+    """
+    try:
+        p = _parse.urlsplit(url)
+        h = p.hostname or ''
+        if h.startswith('live-'):
+            h2 = 'bklive-' + h[5:]
+        elif h.startswith('bklive-'):
+            h2 = 'live-' + h[7:]
+        else:
+            return None
+        netloc = h2 + (':%d' % p.port if p.port else '')
+        return _parse.urlunsplit((p.scheme, netloc, p.path, p.query, p.fragment))
+    except Exception:
+        return None
+
+
+def _start_warmer():
+    """常驻预热线程：为活跃频道提前续取清单，让播放器刷新 m3u8 时直接命中缓存。
+
+    直播 m3u8 每 ~6 秒被播放器重拉，而每次都要新 token（一次性）；
+    现取要 0.2~5 秒，会直接表现为画面卡顿。这里在缓存到期前就备好下一份。
+    只在最近 45 秒内被请求过的频道上工作。
+    """
+    if _WARMER['thread'] is not None:
+        return
+    with _WARMER['lock']:
+        if _WARMER['thread'] is not None:
+            return
+
+        def _loop():
+            while True:
+                time.sleep(1.0)
+                try:
+                    now = time.time()
+                    for ch, st in list(_KEEP.items()):
+                        if now - st[0] > 45:
+                            _KEEP.pop(ch, None)
+                            continue
+                        hit = _PL_CACHE.get(ch)
+                        # 缓存还够用（6 秒内）就不动，减少 bk/CDN 请求，避免把自己刷进限流
+                        if hit and hit[2] == st[1] and now - hit[0] < 6.0:
+                            continue
+                        if _SPIDER is None or _SRV.get('err'):
+                            continue
+                        _SPIDER.relay_playlist(ch, st[1], fresh=True)
+                except Exception:
+                    pass
+
+        _WARMER['thread'] = threading.Thread(target=_loop, daemon=True)
+        _WARMER['thread'].start()
+
+
+def _start_server():
+    """幂等启动本地中转（127.0.0.1 随机端口，daemon 线程）。"""
+    if _SRV.get('port'):
+        return _SRV['port']
+    with _SRV['lock']:
+        if _SRV.get('port'):
+            return _SRV['port']
+        if _SRV.get('err'):
+            return None
+        try:
+            import http.server as _hs
+
+            class _H(_hs.BaseHTTPRequestHandler):
+                def log_message(self, *a):
+                    pass
+
+                def _send(self, code, body, ctype):
+                    self.send_response(code)
+                    self.send_header('Content-Type', ctype)
+                    self.send_header('Content-Length', str(len(body)))
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    try:
+                        self.wfile.write(body)
+                    except Exception:
+                        pass
+
+                def _pl(self, code, defn, retry=False):
+                    if _SPIDER is None:
+                        return self._send(503, b'no spider', 'text/plain')
+                    _KEEP[code] = [time.time(), defn]   # 登记为活跃频道，交给预热线程续取
+                    text = _SPIDER.relay_playlist(code, defn, fresh=retry)
+                    if not text:
+                        return self._send(502, b'playlist unavailable', 'text/plain')
+                    self._send(200, text.encode('utf-8'), 'application/vnd.apple.mpegurl')
+
+                def _seg(self, url):
+                    if _SPIDER is None or not url.startswith('http'):
+                        return self._send(400, b'bad seg', 'text/plain')
+                    h = _SPIDER.seg_headers()
+                    rng = self.headers.get('Range')
+                    if rng:
+                        h['Range'] = rng
+                    try:
+                        r = _relay_session().get(url, headers=h, timeout=20, stream=True)
+                        # 备用主机兜底：live-xxx ↔ bklive-xxx（403 时换前缀再试）
+                        if r.status_code == 403:
+                            alt = _alt_host(url)
+                            if alt:
+                                r.close()
+                                r = _relay_session().get(alt, headers=h, timeout=20, stream=True)
+                    except Exception as e:
+                        return self._send(502, ('seg err %s' % e).encode('utf-8'), 'text/plain')
+                    self.send_response(r.status_code)
+                    self.send_header('Content-Type', r.headers.get('Content-Type') or 'video/MP2T')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    for k in ('Content-Length', 'Content-Range', 'Accept-Ranges'):
+                        if r.headers.get(k):
+                            self.send_header(k, r.headers[k])
+                    self.end_headers()
+                    try:
+                        for chunk in r.iter_content(65536):
+                            if chunk:
+                                self.wfile.write(chunk)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
+                    except Exception:
+                        pass
+                    finally:
+                        try:
+                            r.close()
+                        except Exception:
+                            pass
+
+                def do_GET(self):
+                    try:
+                        sp = _parse.urlsplit(self.path)
+                        parts = [p for p in sp.path.split('/') if p]
+                        retry = '1' in _parse.parse_qs(sp.query).get('r', [])
+                        if len(parts) == 3 and parts[0] == 'pl':
+                            defn = parts[2][:-5] if parts[2].endswith('.m3u8') else parts[2]
+                            return self._pl(parts[1], defn, retry)
+                        if len(parts) == 2 and parts[0] == 'seg':
+                            return self._seg(_b64d(parts[1]))
+                        self._send(404, b'not found', 'text/plain')
+                    except Exception as e:
+                        try:
+                            self._send(502, ('error %s' % e).encode('utf-8')[:300], 'text/plain')
+                        except Exception:
+                            pass
+
+            srv_cls = getattr(_hs, 'ThreadingHTTPServer', None)
+            if srv_cls is None:      # Python < 3.7 兼容
+                import socketserver
+
+                class _TS(socketserver.ThreadingMixIn, _hs.HTTPServer):
+                    daemon_threads = True
+
+                srv_cls = _TS
+            srv = srv_cls(('127.0.0.1', 0), _H)
+            srv.daemon_threads = True
+            _SRV['port'] = srv.server_address[1]
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            _start_warmer()
+            print('[道玄央视网] 本地中转已启动 127.0.0.1:%d' % _SRV['port'])
+            return _SRV['port']
+        except Exception as e:
+            _SRV['err'] = str(e)[:80]
+            print('[道玄央视网] 中转启动失败：%s' % _SRV['err'])
+            return None
 
 
 class Spider(Spider):
@@ -68,9 +299,26 @@ class Spider(Spider):
     DRM_MARK = b'udrm'
 
     # ==================== 直播配置（央视频） ====================
-    LIVE_TID = '央视直播'
-    LIVE_TAGS = [('全部', ''), ('央视', '央视'), ('CGTN', 'CGTN'),
-                 ('付费', '央视付费'), ('卫视', '卫视'), ('其他', '其他')]
+    # 首页直播栏目（原单一「央视直播」拆成 央视 / 卫视 / 其他 三栏）
+    # 央视栏 = 央视 21 台 + CGTN 6 台 + 剧场（内部 group「央视付费」）3 台 = 30 台，
+    #   与「央视频」的央视栏一致（其详情页也是 30 台一栏）。
+    # 卫视栏 = 各省卫视 31 台。
+    # 其他栏 = 中国教育电视台 / 国学频道 2 台（不属前两栏，单独成栏以免丢台）。
+    LIVE_CLASSES = [
+        ('央视', ('央视', 'CGTN', '央视付费')),
+        ('卫视', ('卫视',)),
+        ('其他', ('其他',)),
+    ]
+    # 首页首栏目（首页推荐位填充用）
+    LIVE_TID = '央视'
+    # 旧栏目名兼容：壳子缓存里可能仍传「央视直播」，按全部台处理
+    LIVE_TID_LEGACY = '央视直播'
+    # 列表右侧备注的显示名：内部 group「央视付费」显示成「剧场」
+    LIVE_GROUP_ALIAS = {'央视付费': '剧场'}
+    # 栏目内的分组筛选：只给央视栏（可在 央视 / CGTN / 剧场 之间再筛）
+    LIVE_FILTER_TAGS = {
+        '央视': [('全部', ''), ('央视', '央视'), ('CGTN', 'CGTN'), ('剧场', '央视付费')],
+    }
 
     # 清晰度线路（高 -> 低），值为央视频 defn 代码
     LIVE_LINE_DEFS = [('高清', 'fhd'), ('标清', 'shd'), ('流畅', 'hd')]
@@ -179,7 +427,10 @@ class Spider(Spider):
 
     # ==================== 生命周期 ====================
     def init(self, extend=''):
-        # 央视网（点播 / 页面）会话：浏览器 UA
+        global _SPIDER
+        _SPIDER = self
+        # 直播播放一律走本地中转（清单/分片由本源代取，播放器不碰一次性 token 与防盗链）
+        _start_server()
         self.session = requests.Session()
         self.session.verify = False
         self.session.headers.update({
@@ -222,14 +473,18 @@ class Spider(Spider):
 
     # ==================== 首页 / 分类 ====================
     def homeContent(self, filter):
-        classes = [{'type_id': self.LIVE_TID, 'type_name': '央视直播'}]
+        # 直播栏目 / 点播栏目依次排列：央视、卫视、其他 + 4 个点播分类
+        classes = [{'type_id': tid, 'type_name': tid} for tid, _gs in self.LIVE_CLASSES]
         classes += [{'type_id': n, 'type_name': n} for n, _ in self.CATS]
 
         filters = {}
-        # 直播：按分组筛选
-        filters[self.LIVE_TID] = [{
-            'key': 'group', 'name': '分组',
-            'value': [{'n': n, 'v': v} for n, v in self.LIVE_TAGS]}]
+        # 直播：栏目内分组筛选（仅央视栏提供 央视 / CGTN / 剧场）
+        for tid, _gs in self.LIVE_CLASSES:
+            tags = self.LIVE_FILTER_TAGS.get(tid)
+            if tags:
+                filters[tid] = [{
+                    'key': 'group', 'name': '分组',
+                    'value': [{'n': n, 'v': v} for n, v in tags]}]
         # 点播：类型 / 地区 / 年代 / 字母
         year = datetime.datetime.now().year
         for name, _ in self.CATS:
@@ -251,18 +506,28 @@ class Spider(Spider):
         return self.categoryContent(self.LIVE_TID, 1, False, {})
 
     def categoryContent(self, tid, pg, filter, extend):
-        if tid == self.LIVE_TID:
-            return self._live_category(pg, extend)
+        if self._live_groups(tid) is not None:
+            return self._live_category(tid, pg, extend)
         return self._vod_category(tid, pg, extend)
 
     # ==================== 详情 / 播放 ====================
     def detailContent(self, ids):
         vid = ids[0] if ids else ''
+        if not vid:
+            return {'list': []}
+        # 选集网格回传的可能是 "台名$地址"，取末段（与 detailContent 自身的 vod_id 兼容）
+        if '$' in vid:
+            vid = vid.split('$')[-1]
         if vid.startswith('LIVE:'):
             return self._live_detail(vid[5:])
         return self._vod_detail(vid)
 
     def playerContent(self, flag, id, vipFlags):
+        if not id:
+            return {'parse': 0, 'url': '', 'header': ''}
+        # 直播选集条目为 "台名$LIVE:频道码"，壳子通常只回传后半段，这里两种都兜住
+        if '$' in id:
+            id = id.split('$')[-1]
         if id.startswith('LIVE:'):
             return self._live_player(flag, id[5:])
         return self._vod_player(flag, id)
@@ -275,18 +540,43 @@ class Spider(Spider):
                         'cnlid': cnlid, 'livepid': livepid}
         return None
 
-    def _live_category(self, pg, extend):
+    def _live_groups(self, tid):
+        """栏目 tid -> 该栏目包含的频道分组元组。
+
+        非直播栏目返回 None；旧栏目名「央视直播」按全部台处理（壳子缓存兼容）；
+        单台码（如 cctv1）也兜一层，按该台所属栏目出。
+        """
+        if tid == self.LIVE_TID_LEGACY:
+            return tuple(g for _t, gs in self.LIVE_CLASSES for g in gs)
+        for name, gs in self.LIVE_CLASSES:
+            if name == tid:
+                return gs
+        meta = self._live_meta(tid)
+        if meta:
+            return self._class_groups_of(meta['group'])
+        return None
+
+    def _class_groups_of(self, group):
+        """频道分组 -> 所在栏目的全部分组（详情页网格按栏目出，不看小分组）。"""
+        for _name, gs in self.LIVE_CLASSES:
+            if group in gs:
+                return gs
+        return (group,)
+
+    def _live_category(self, tid, pg, extend):
+        groups = self._live_groups(tid) or ()
         tag = (extend or {}).get('group') or ''
         out = []
-        for code, name, _group, _cnlid, _pid in self.LIVE_CHANNELS:
-            _g = _group
-            if tag and _g != tag:
+        for code, name, group, _cnlid, _pid in self.LIVE_CHANNELS:
+            if group not in groups:
+                continue
+            if tag and group != tag:
                 continue
             out.append({
                 'vod_id': 'LIVE:' + code,
                 'vod_name': name,
                 'vod_pic': '',
-                'vod_remarks': _g,
+                'vod_remarks': self.LIVE_GROUP_ALIAS.get(group, group),
             })
         return {'list': out, 'page': 1, 'pagecount': 1,
                 'limit': len(out) or 1, 'total': len(out)}
@@ -305,18 +595,41 @@ class Spider(Spider):
         return out
 
     def _live_detail(self, ch):
+        """直播详情页：与「央视频」同形态。
+
+        标题=台名，副标题=「直播 · 选集N台」，简介=「央视网直播 · 台名（本栏目共 N 台）」，
+        下方选集=同栏目全部频道的网格（台名作标签、LIVE:频道码 回传 playerContent），
+        这里的"栏目"与首页直播栏目一致（央视栏含 央视+CGTN+剧场 共 30 台、卫视栏 31 台），
+        壳子按 20 台/页自动分页（央视 1-20、21-30；卫视 1-20、21-31），点台即切台、留在本页。
+        播放源仍为 高清/标清/流畅 各档（同一份频道选集），换源只换清晰度。
+        """
         meta = self._live_meta(ch)
         name = meta['name'] if meta else ch
-        play = 'LIVE:%s$LIVE:%s' % (ch, ch)
         lines = self._live_lines()
+
+        # 同栏目频道（保持 LIVE_CHANNELS 原有顺序），打开中的台置顶为默认选中
+        group = meta['group'] if meta else ''
+        class_groups = self._class_groups_of(group) if group else ()
+        group_codes = [c[0] for c in self.LIVE_CHANNELS if c[2] in class_groups]
+        if ch in group_codes:
+            ordered = [ch] + [c for c in group_codes if c != ch]
+        elif group_codes:
+            ordered = group_codes
+        else:
+            ordered = [ch]
+
+        # 选集条目 = 台名$LIVE:频道码（台名只作网格标签，频道码回传 playerContent）
+        episodes = ['%s$LIVE:%s' % (self._live_meta(p)['name'], p) for p in ordered]
+        sel = '#'.join(episodes)
         vod = {
             'vod_id': 'LIVE:' + ch,
             'vod_name': name,
             'vod_pic': '',
-            'vod_content': '央视频直播 · %s' % name,
-            'vod_remarks': '直播',
+            'vod_content': '央视网直播 · %s（本栏目共 %d 台）' % (name, len(ordered)),
+            'vod_remarks': '直播 · 选集%d台' % len(ordered),
             'vod_play_from': '$$$'.join(n for n, _ in lines),
-            'vod_play_url': '$$$'.join([play] * len(lines)),
+            # 各清晰度档共享同一份频道选集：切换源只换清晰度，不换台
+            'vod_play_url': '$$$'.join([sel] * len(lines)),
         }
         return {'list': [vod]}
 
@@ -342,13 +655,172 @@ class Spider(Spider):
             if n == base_flag:
                 line_defn = d
                 break
+        # 首选：本地中转。播放器拿到的是 127.0.0.1 的清单地址，
+        # 清单与分片都由本源现场取（新 token / 已验证可取的节点），不需要 header。
+        port = _start_server()
+        if port:
+            # 「高清2 / 标清2」这类重复线路 = 壳子换源时多一次重试机会：
+            # 带 r=1 让中转跳过缓存、现场换新 token 与新节点
+            retry = '?r=1' if re.search(r'\d+$', flag or '') else ''
+            return {'parse': 0, 'url': 'http://127.0.0.1:%d/pl/%s/%s.m3u8%s'
+                                      % (port, ch, line_defn, retry),
+                    'header': {}}
+        # 兜底：中转起不来才退回直链（token 一次性，只能算"拿到地址"）
         for defn in self._defn_chain(ch, line_defn):
-            # 优先返回"预检可用"的 token；预检失败则退回单次取流兜底
             url = self._ysp_probe(meta['cnlid'], meta['livepid'], defn) \
                 or self._ysp_play_url(meta['cnlid'], meta['livepid'], defn)
             if url:
                 return {'parse': 0, 'url': url, 'header': self.ysp_header}
         return {'parse': 0, 'url': '', 'header': self.ysp_header}
+
+    # ==================== 本地中转：取流与清单重写（学习📱央视聚合） ====================
+    def seg_headers(self):
+        """中转自用请求头：qqlive UA + live.cctv.cn 来源页（聚合源实测可用的组合）。"""
+        return {'User-Agent': YSP_UA, 'Referer': 'https://live.cctv.cn/',
+                'Accept': '*/*', 'Accept-Encoding': 'identity'}
+
+    def relay_playlist(self, ch, defn='fhd', fresh=False):
+        """供 /pl 调用：一份"清单与分片都指向 127.0.0.1"的 m3u8 文本。
+
+        fresh=True 时忽略缓存直接续取（预热线程用）。新取失败时返回上一份
+        仍可用的清单（分片窗口 ~17 秒），避免播放器因瞬时 502 断流。
+        """
+        meta = self._live_meta(ch)
+        if not meta:
+            return None
+        now = time.time()
+        hit = _PL_CACHE.get(ch)
+        if not fresh and hit and now - hit[0] < _PL_TTL and hit[2] == defn:
+            return hit[1]
+        # 只等 1.2 秒：预热/同频取流中时，宁可先交旧清单也不阻塞播放器
+        lk = _pl_lock(ch)
+        if not lk.acquire(timeout=1.2):
+            return (hit[1] if hit and hit[2] == defn else _PL_STALE.get(ch))
+        try:
+            hit = _PL_CACHE.get(ch)
+            if not fresh and hit and time.time() - hit[0] < _PL_TTL and hit[2] == defn:
+                return hit[1]
+            text = self._relay_fetch(ch, meta, defn)
+            if text:
+                _PL_CACHE[ch] = (time.time(), text, defn)
+                _PL_STALE[ch] = text
+                return text
+            return (hit[1] if hit and hit[2] == defn else _PL_STALE.get(ch))
+        finally:
+            lk.release()
+
+    def _seg_ok(self, url):
+        """只读 2KB 验证分片可播（TS 同步字 0x47），不把整片下拉。403 时试备用主机。"""
+        try:
+            r = _relay_session().get(url, headers=self.seg_headers(), timeout=6, stream=True)
+            if r.status_code != 200:
+                r.close()
+                alt = _alt_host(url)
+                if not alt:
+                    return False
+                r = _relay_session().get(alt, headers=self.seg_headers(), timeout=6, stream=True)
+            if r.status_code != 200:
+                r.close()
+                return False
+            buf = next(r.iter_content(2048), b'')
+            r.close()
+            return buf[:1] == b'\x47'
+        except Exception:
+            return False
+
+    def _relay_fetch(self, ch, meta, defn):
+        """取新 token → 逐候选节点拉清单 → 分片实测 → 重写为本地中转清单。"""
+        if time.time() < _COOL['until']:
+            return None
+        ok = False
+        for d in self._defn_chain(ch, defn):
+            dead = 0
+            # 每轮失败会产生 min(6,候选数×轮次) 次 CDN 请求，轮次控少一些免得自己刷封
+            for i in range(min(self.LIVE_PROBE_TRIES, 3)):
+                if i:
+                    time.sleep(random.uniform(0.15, 0.45))
+                # 一次 bk 请求拿全部候选（playurl + backurl_list，通常 2 条不同节点）
+                cands = self._ysp_play_urls(meta['cnlid'], meta['livepid'], d)
+                if not cands:
+                    # iretcode 25 / 版权限制：该档位确实无流，别磨时间（付费台即如此）
+                    dead += 1
+                    if dead >= 2:
+                        break
+                    continue
+                dead = 0
+                for cand in cands:
+                    got = self._cand_playlist(cand)
+                    if got:
+                        text, base, query = got
+                        _COOL['fails'] = 0
+                        print('[道玄央视网] 中转清单就绪 %s · %s · 节点 %s · 第%d次尝试'
+                              % (ch, d, cand.split('/')[2], i + 1))
+                        return self._rewrite_playlist(text, base, query)
+        # 连续失败 3 次 → 冷却 30 秒（确认不是自己把 IP 刷进限流）
+        _COOL['fails'] += 1
+        if _COOL['fails'] >= 3:
+            _COOL['until'] = time.time() + 30
+            _COOL['fails'] = 0
+            print('[道玄央视网] 取流连续失败，暂停 30 秒再试（央视频按 IP 限流）')
+        return None
+
+    def _cand_playlist(self, url):
+        """单个候选节点：拉清单（必要时下钻 master）→ 首分片实测。返回 (text, base, query)。"""
+        try:
+            q = _parse.urlsplit(url).query
+            m = _relay_session().get(url, headers=self.seg_headers(), timeout=8)
+            if m.status_code != 200 or not m.text.startswith('#EXTM3U'):
+                return None
+            text, base = m.text, m.url[:m.url.rfind('/') + 1]
+            # 少数节点给 master（多码率），下钻一级拿 media 清单
+            if '#EXT-X-STREAM-INF' in text:
+                sub = next((l.strip() for l in text.splitlines()
+                            if l.strip() and not l.startswith('#')), '')
+                if sub:
+                    m2 = _relay_session().get(_parse.urljoin(base, sub),
+                                      headers=self.seg_headers(), timeout=8)
+                    if m2.status_code == 200 and '#EXTINF' in m2.text:
+                        text, base = m2.text, m2.url[:m2.url.rfind('/') + 1]
+            segs = [l.strip() for l in text.splitlines()
+                    if l.strip() and not l.startswith('#')]
+            if not segs:
+                return None
+            # 节点实测：首末两个分片都得能取且是 TS
+            # （live-dtocnc-cdn 节点 m3u8 能出、分片全 403，必须筛掉）
+            for s in (segs[-1], segs[0]):
+                if not self._seg_ok(self._seg_fix(_parse.urljoin(base, s), q)):
+                    return None
+            return (text, base, q)
+        except Exception:
+            return None
+
+    def _seg_fix(self, url, query):
+        """分片 URL 缺 query 而清单有 → 补上（聚合源的 segfix：不带 query 的节点必 403）。"""
+        if not query or '?' in url:
+            return url
+        return url + '?' + query
+
+    def _rewrite_playlist(self, text, base, query=''):
+        """把清单里的分片 / EXT-X-KEY / EXT-X-MAP 地址全部换成 127.0.0.1/seg/<b64>。"""
+        port = _start_server()
+        if not port:
+            return text
+
+        def _local(u):
+            return 'http://127.0.0.1:%d/seg/%s' % (port, _b64e(self._seg_fix(u, query)))
+
+        out = []
+        for line in text.splitlines():
+            s = line.strip()
+            if not s:
+                continue
+            if s.startswith('#'):
+                out.append(re.sub(r'URI="([^"]+)"',
+                                  lambda m: 'URI="%s"' % _local(_parse.urljoin(base, m.group(1))),
+                                  line))
+            else:
+                out.append(_local(_parse.urljoin(base, s)))
+        return '\n'.join(out) + '\n'
 
     def _ysp_probe(self, cnlid, livepid, defn):
         """预检重取：反复换新 playurl，直到"播放列表 + 最新分片"实测都可取。
@@ -387,7 +859,8 @@ class Spider(Spider):
         return None
 
     # ==================== 央视频取流 ====================
-    def _ysp_play_url(self, cnlid, livepid, defn):
+    def _ysp_play_info(self, cnlid, livepid, defn):
+        """呼 bk 接口，返回原始 JSON（多候选地址靠它取）。"""
         try:
             self.guid = self._gen_guid()
             ck = self._gen_ckey(cnlid)
@@ -436,18 +909,49 @@ class Spider(Spider):
                 "playbacktime": "0",
             }
 
-            resp = self.ysp.get(
+            resp = _relay_session().get(
                 "https://bkliveinfo.ysp.cctv.cn",
                 params=params,
                 timeout=15,
             )
             data = resp.json()
-            if data.get('iretcode') == 0 and data.get('playurl'):
-                return data['playurl']
+            if data.get('iretcode') == 0 and (data.get('playurl') or data.get('backurl_list')):
+                return data
             print('[道玄央视网] 央视频 defn=%s 无 playurl: %s' % (defn, data.get('iretcode')))
         except Exception as e:
             print('[道玄央视网] 央视频取流失败 defn=%s: %s' % (defn, e))
         return None
+
+    def _ysp_play_url(self, cnlid, livepid, defn):
+        """主地址（兼容旧调用）。"""
+        data = self._ysp_play_info(cnlid, livepid, defn)
+        return (data or {}).get('playurl') or None
+
+    def _ysp_play_urls(self, cnlid, livepid, defn):
+        """全部候选地址：playurl + backurl_list（学习聚合源的多线路收法）。
+
+        聚合源会把 playurl 与 backurl_list 里的每条都当成一条独立线路，
+        因为它们落在不同 CDN 节点（live-* / bklive-* 等），一个节点分片 403
+        时换另一个可通。本源码原本只取 playurl 单值，撞上不可用节点就整体失败。
+        """
+        data = self._ysp_play_info(cnlid, livepid, defn)
+        if not data:
+            return []
+        cand = []
+        if data.get('playurl'):
+            cand.append(data['playurl'])
+        bu = data.get('backurl_list') or data.get('backurlList') or data.get('backurl')
+        if isinstance(bu, list):
+            for it in bu:
+                cand.append(it if isinstance(it, str)
+                            else (it.get('url') or it.get('playurl') or ''))
+        elif isinstance(bu, str):
+            cand.extend(x.strip() for x in re.split(r'[;,]\s*(?=https?://)', bu) if x.strip())
+        out = []
+        for u in cand:
+            if u and '.cctv.' in u and u not in out:
+                out.append(u)
+        return out
 
     # ==================== GUID / FlowID ====================
     def _gen_guid(self):

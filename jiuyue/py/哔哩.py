@@ -8,6 +8,7 @@ from urllib.parse import quote
 import requests
 import re
 import sys
+import os
 import base64
 sys.path.append('..')
 from base.spider import Spider
@@ -68,6 +69,27 @@ class BiliBili:
             'Referer': 'https://www.bilibili.com',
             'Cookie': 'DedeUserID=1647569046;DedeUserID__ckMd5=9ceb1acdcfded2be;Expires=1793892299;SESSDATA=e60bfede%2C1793892299%2Cf037d*51CjBqtNj-ZR3qYGznqnCrwUAqMz47h7FQvvDYLPo3B3BTlSHKw24aGtkMdgt--MiaUDsSVlZxUkhwZHZpX3NwV3A2dWxSS1lnTXZzcjNLbDZfUzctaVFsTnVCd1FVS014SjNHNUM2c3BQbjB2QWc0YXpsWFdDQzB1MTFtY2RrdGVhVmFRem1VbGN3IIEC;bili_jct=5628bce7cc0714181319f5d419a0ea8f;gourl=https://www.bilibili.com;first_domain=.bilibili.com'
         }
+        # Cookie 优先从本地 bili_cookie07.txt（最新）读取，其次 bili_cookie.txt；
+        # 不写入代码，上面的硬编码 Cookie 仅作为文件缺失时的兜底（且已过期）。
+        _loaded = False
+        _here = os.path.dirname(os.path.abspath(__file__))
+        for _p in (os.path.join(_here, 'bili_cookie07.txt'),
+                   os.path.join(_here, '..', 'bili_cookie07.txt'),
+                   os.path.join(_here, 'bili_cookie.txt'),
+                   os.path.join(_here, '..', 'bili_cookie.txt')):
+            try:
+                with open(_p, encoding='utf-8', errors='ignore') as _f:
+                    _lines = _f.readlines()
+            except Exception:
+                continue
+            for _line in _lines:
+                _s = _line.strip()
+                if _s and not _s.startswith('#') and 'SESSDATA=' in _s:
+                    self.headers['Cookie'] = _s.replace(' ', '')
+                    _loaded = True
+                    break
+            if _loaded:
+                break
         self.cache = {}
 
     # -------------------- 自动生成年份筛选器 --------------------
