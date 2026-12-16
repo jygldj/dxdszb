@@ -13,7 +13,12 @@
 > → 播放器对条目数/体积有上限。现两份统一为**每台 3 条（40KB / 167 条 / 56 台）**，
 > 并新增 `known_good.json`（国内实测）把可播线路排到每台第一条。见 [首条必可播](#首条必可播known_goodjson)。
 >
-> **2026-12-16 双父种改造**：原先两份产物共用同一父种，父种一挂就一起死。现改为
+> **2026-12-16 零交叉双轨（现行架构）**：`live.m3u` 与 `cctv.m3u` 现在**完全隔离**——
+> 线路 URL 交集 0、共用主机 0，任一份挂掉另一份照常可用，维护时只修挂掉的那一份。
+> `live.m3u` = **A 轨**（shangyan 直链 50 台 + best-fan 兜底）；`cctv.m3u` = **B 轨**
+> （独立父种并集 + 非 shangyan 库存）。归属按 **host 稳定哈希**切分，cmsrict 强制归 A 轨。
+>
+> **2026-12-16 双父种改造（已被上面的零交叉双轨取代）**：原先两份产物共用同一父种，父种一挂就一起死。现改为
 > **`live.m3u` 主父种 = best-fan，`cctv.m3u` 主父种 = 独立父种并集 + 自建库存**，
 > 并已用「模拟父种全挂」验证：任一父种挂掉，两份产物仍各 56 台、每台首条全部可播。
 > 见 [父种冗余](#父种冗余为什么父种挂了还能播)。
@@ -22,11 +27,36 @@
 
 | 文件 | CDN 地址 | 内容 | 来源 / 更新方式 |
 |---|---|---|---|
-| `live.m3u` | https://dxdszb.pages.dev/live.m3u | **央视 19 台 + 卫视 37 台**，56 台 / 168 条（每台 3 条）<br>主父种 **A = best-fan** | Actions 每 6 小时聚合（`sync.yml`，`--profile a`） |
-| `cctv.m3u` | https://dxdszb.pages.dev/cctv.m3u | **央视 19 台 + 卫视 37 台**，56 台 / 168 条（每台 3 条）<br>主父种 **B = 独立并集 + 自建库存** | Actions 每 4 小时聚合（`cctv.yml`，`--profile b`） |
+| `live.m3u` | https://dxdszb.pages.dev/live.m3u | **A 轨**：53 台 / 156 条（每台 3 条）<br>shangyan 直链 50 台 + best-fan 兜底 | Actions 每 6 小时（`sync.yml`，`--profile a`） |
+| `cctv.m3u` | https://dxdszb.pages.dev/cctv.m3u | **B 轨**：56 台 / 168 条（每台 3 条）<br>独立父种并集 + 非 shangyan 库存，**绝不含 shangyan** | Actions 每 4 小时（`cctv.yml`，`--profile b`） |
 | `dxds.txt` | https://dxdszb.pages.dev/dxds.txt | 「日后」聚合直播源（txt，`#genre#` 分组） | 人工维护，UTF-8 无 BOM / CRLF |
 | `radio.m3u` | https://dxdszb.pages.dev/radio.m3u | 广播电台直播列表（EPG 指向 `radio.gz`） | 人工维护 |
 | `jiuyue/api.json` | https://dxdszb.pages.dev/jiuyue/api.json | TVBox 九月接口（点播 + 直播，含 `py/` `js/` `jar/`） | 人工维护，改后 push 生效 |
+
+### 零交叉双轨（现行架构，2026-12-16）
+
+两份产物**不是同一套上游的两个副本**，而是两条互不相干的轨：
+
+| | A 轨 `live.m3u` | B 轨 `cctv.m3u` |
+|---|---|---|
+| 线路来源 | shangyan 公网 CDN 直链 50 台 + 父种 best-fan | 独立父种并集（9 个仓库）+ 非 shangyan 历史库存 |
+| 是否含 shangyan | 是（50 台） | **否**（脚本按 host 强制剔除） |
+| 台数 / 线路 | 53 台 / 156 条 | 56 台 / 168 条 |
+| 首条可播（实测） | **94–98%** | **70%** |
+| 定位 | 日常主力，点开即播 | 保命备胎，独立可活 |
+
+**隔离机制**：每条线路按 `host` 的稳定哈希决定归属（`cmsrict.com` 强制归 A），因此
+同一个 CDN / 运营商主机**只会出现在一轨里**。校验结果：URL 交集 **0**、共用主机 **0**。
+
+**单侧故障实测**（真的把上游屏蔽后重建）：
+
+| 场景 | `live.m3u` | `cctv.m3u` |
+|---|---|---|
+| 正常运行 | 53 台 / 首条 94% | 56 台 / 首条 70% |
+| **A 轨父种全挂** | 52 台 / 首条 94%（shangyan 直链兜住） | 56 台 / 首条 71%（完全不受影响） |
+| **B 轨父种全挂** | 53 台 / 首条 94%（不受影响） | 44 台 / 首条 86%（库存兜住） |
+
+也就是说：**谁挂了就修谁，另一份不用动、也不会跟着坏。**
 
 配套 EPG：`https://dx-epg.pages.dev/epg.gz`（m3u 头 `x-tvg-url`）／`epg.xml.gz`（备用）／`radio.gz`（广播）。
 

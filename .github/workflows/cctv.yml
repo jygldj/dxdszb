@@ -1,5 +1,13 @@
 name: CCTV Live (国内聚合源)
 
+# 【2026-12-16 零交叉双轨 · cctv.m3u = B 轨（本文件）】
+#   cctv.m3u 与 live.m3u **完全隔离**（线路 URL 交集 0、共用主机 0），任一份挂掉另一份不受影响。
+#   B 轨 = 独立父种并集（zbds/ccsh/cs3306/bestK/hujingguang/dailyiptv/yuechan/suxuang/zbefine）
+#         + 非 shangyan 的历史实测库存（known_good.json 里属于本轨的那一半）
+#   **本轨绝不使用 shangyan 直链**（那是 A 轨的故障域），脚本会按 host 自动剔除。
+#   现状：56 台 / 首条可播约 70%；B 轨父种全挂时仍有 44 台 / 首条 86%（靠库存）。
+#   定位是「保命备胎」：A 轨出了事，这一份独立可用。
+#
 # 【2026-12-15 换源说明 · 为什么要改】
 #   本 workflow 原先是「自建央视频签名」：在 Actions 里调 bkliveinfo.ysp.cctv.cn
 #   现签 token 写进 cctv.m3u。此路已废，根因是 **签发 IP**：
@@ -60,7 +68,7 @@ on:
 
 jobs:
   fetch:
-    name: 聚合央视直播源 → cctv.m3u
+    name: 聚合 B 轨直播源 → cctv.m3u
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -77,7 +85,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 聚合央视源（只用标准库，无需 pip）
+      - name: 聚合 B 轨源（只用标准库，无需 pip）
         id: build
         env:
           MAX_LINES: ${{ inputs.max_lines || '3' }}

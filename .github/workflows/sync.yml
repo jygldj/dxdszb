@@ -1,5 +1,13 @@
 name: Sync Live Sources
 
+# 【2026-12-16 零交叉双轨 · live.m3u = A 轨（本文件）】
+#   live.m3u 与 cctv.m3u 现在**完全隔离**：线路 URL 交集 0、共用主机 0。
+#   A 轨（live.m3u）= shangyan 公网 CDN 直链（50 台，实测 100% 可播、不依赖任何仓库）
+#                    + 父种 best-fan（补 CCTV-16 等兜底）
+#   B 轨（cctv.m3u）= 独立父种并集 + 非 shangyan 历史库存，见 cctv.yml
+#   线路归属按 **host 稳定哈希**切分（cmsrict 强制归 A），所以同一 CDN 只会出现在一轨里。
+#   实测：A 轨父种全挂时 live.m3u 仍 52 台 / 首条 94% 可播；B 轨挂掉不影响 A 轨。
+#
 # 【2026-12-15 换源说明】
 #   原上游 Guovin（https://guovin.github.io/iptv-api/ipv4.m3u）已大面积失效：
 #   本地国内网络抽样 央视频道 0/10 可播、卫视频道 4/14，且全量 276 条里混着

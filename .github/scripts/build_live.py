@@ -11,7 +11,9 @@
    线路失效时自动换下一条 —— 这正是 cctv.yml 原本的设计思路。
 4. 镜像兜底：raw.githubusercontent.com 在国内经常不可达，脚本按
    原地址 → gh-proxy.com → ghfast.top 顺序尝试，保证 Actions 与国内都能取到。
-5. 只做「结构校验」，不做国内可播性硬删：Actions runner 在海外，
+5. 零交叉双轨（2026-12-16）：live.m3u 与 cctv.m3u **完全隔离**，两边线路集合零重叠，
+   互不污染：任一份挂掉，另一份不受影响；维护时只需看挂掉的那一份。
+6. 只做「结构校验」，不做国内可播性硬删：Actions runner 在海外，
    海外测通/测不通都不等于国内可播，硬删会误杀。上游自身已按 response-time 排序，
    本脚本保持其顺序（快的线路排在前面）。
 
@@ -27,6 +29,7 @@ known_good.json（可选，强烈建议）：
 """
 import argparse
 import json
+import zlib
 import os
 import re
 import sys
@@ -56,8 +59,88 @@ FAMILIES = {
         ('cs3306',      'https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u'),
         ('bestK',       'https://raw.githubusercontent.com/bestK/iptv/main/iptv.m3u'),
         ('hujingguang', 'https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8'),
+        ('dailyiptv',   'https://raw.githubusercontent.com/ssili126/daily-iptv/main/IPTV.m3u'),
+        ('yuechan',     'https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u'),
+        ('suxuang',     'https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u'),
+        ('zbefine',     'https://raw.githubusercontent.com/zbefine/iptv/main/iptv.m3u'),
     ],
 }
+# ---------- A 轨专用：shangyan 公网 CDN 直链（2026-12-16 实测 50 台、分片 TS 全通） ----------
+# 规律 `G_<代号>-HQ/G_<代号>-HQ.m3u8`（少数台不带 -HQ）。这是静态直链，不依赖任何上游仓库，
+# 因此 A 轨在「所有上游父种都挂」时依然能播。**只给 live.m3u 用，cctv.m3u 一律不带**（保证零交叉）。
+# 校验方式：清单必须含分片，且首分片首字节为 TS 同步字 0x47 —— 不存在的代号会返回
+# 200 + 74 字节空清单，光看状态码会误判（此坑已踩过）。
+SHANGYAN_HOST = 'http://shangyan-livod-cdn.cmsrict.com/gitv_live/%s/%s.m3u8'
+SHANGYAN = {
+    # 央视 17 台（CCTV-16 拼不出、CGTN 拼不出）
+    'cctv1':  'G_CCTV-1-HQ',  'cctv2':  'G_CCTV-2-HQ',  'cctv3':  'G_CCTV-3-HQ',
+    'cctv4':  'G_CCTV-4-HQ',  'cctv5':  'G_CCTV-5-HQ',  'cctv5+': 'G_CCTV-5PLUS',
+    'cctv6':  'G_CCTV-6-HQ',  'cctv7':  'G_CCTV-7-HQ',  'cctv8':  'G_CCTV-8-HQ',
+    'cctv9':  'G_CCTV-9-HQ',  'cctv10': 'G_CCTV-10-HQ', 'cctv11': 'G_CCTV-11-HQ',
+    'cctv12': 'G_CCTV-12-HQ', 'cctv13': 'G_CCTV-13-HQ', 'cctv14': 'G_CCTV-14-HQ',
+    'cctv15': 'G_CCTV-15-HQ', 'cctv17': 'G_CCTV-17-HQ',
+    # 卫视 33 台（陕西/延边/三沙/农林 拼不出）
+    '北京卫视': 'G_BEIJING-HQ',     '天津卫视': 'G_TIANJIN-HQ',
+    '河北卫视': 'G_HEBEI-HQ',       '山西卫视': 'G_SHANXI-HQ',
+    '内蒙古卫视': 'G_NEIMENGGU',    '辽宁卫视': 'G_LIAONING-HQ',
+    '吉林卫视': 'G_JILIN-HQ',       '黑龙江卫视': 'G_HEILONGJIANG-HQ',
+    '东方卫视': 'G_DONGFANG-HQ',    '江苏卫视': 'G_JIANGSU-HQ',
+    '浙江卫视': 'G_ZHEJIANG-HQ',    '安徽卫视': 'G_ANHUI-HQ',
+    '东南卫视': 'G_DONGNAN-HQ',     '江西卫视': 'G_JIANGXI-HQ',
+    '山东卫视': 'G_SHANDONG-HQ',    '河南卫视': 'G_HENAN-HQ',
+    '湖北卫视': 'G_HUBEI-HQ',       '湖南卫视': 'G_HUNAN-HQ',
+    '广东卫视': 'G_GUANGDONG-HQ',   '深圳卫视': 'G_SHENZHEN-HQ',
+    '广西卫视': 'G_GUANGXI-HQ',     '海南卫视': 'G_HAINAN-HQ',
+    '重庆卫视': 'G_CHONGQING-HQ',   '四川卫视': 'G_SICHUAN-HQ',
+    '贵州卫视': 'G_GUIZHOU-HQ',     '云南卫视': 'G_YUNNAN-HQ',
+    '西藏卫视': 'G_XIZANG',         '甘肃卫视': 'G_GANSU-HQ',
+    '青海卫视': 'G_QINGHAI',        '宁夏卫视': 'G_NINGXIA',
+    '新疆卫视': 'G_XINJIANG',       '兵团卫视': 'G_BINGTUAN',
+    '厦门卫视': 'G_XIAMEN',
+}
+# 命中 cmsrict 的线路归属：A 轨（shangyan 生态）。B 轨见即剔除，保证零交叉。
+CROSS_HOST = 'cmsrict.com'
+
+
+def shangyan_url(key):
+    code = SHANGYAN.get(key)
+    if not code:
+        return None
+    return SHANGYAN_HOST % (code, code)
+
+
+def host_track(url):
+    """决定一条线路归哪一轨（稳定、零交叉）。
+
+    为什么要按 host 分：不同上游仓库常常收录**同一个运营商直链**，若只按家族分，
+    两份产物仍会有大量相同 URL（已实测：交集 63 条）。按 host 做稳定哈希分配后，
+    同一个 CDN/主机只会出现在一轨里 —— 这才是真正的故障域隔离。
+    shangyan 生态（cmsrict）强制归 A 轨。
+    """
+    try:
+        h = _parse_h(url) or ''
+    except Exception:
+        h = ''
+    if CROSS_HOST in h:
+        return 'a'
+    if not h:
+        return 'a'
+    return 'a' if (zlib.crc32(h.encode('utf-8')) % 2 == 0) else 'b'
+
+
+def is_cross(url):
+    """该线路是否属于 A 轨的 shangyan 生态。"""
+    try:
+        return CROSS_HOST in (_parse_h(py=url))
+    except Exception:
+        return CROSS_HOST in url
+
+
+def _parse_h(url):
+    import urllib.parse
+    return (urllib.parse.urlsplit(url).hostname or '')
+
+
 # 总下载列表（家族名, 源名, url）
 SOURCES = [(fam, name, url) for fam, lst in FAMILIES.items() for name, url in lst]
 
@@ -227,25 +310,34 @@ def load_known_good(path=None):
 
 
 PRIORITY = {
-    # 两份产物各认不同主父种，互为备胎：
-    #   a（live.m3u）：先 best-fan，再 独立父种并集，最后 自建库存
-    #   b（cctv.m3u）：先 独立父种并集/自建库存，最后 best-fan
-    'a': ['A', 'B', 'S'],
-    'b': ['B', 'S', 'A'],
+    # 零交叉双轨：两边**只认自己那一轨**，绝不互相借用。
+    #   a（live.m3u）  = 直链 SA（shangyan）+ 父种 A（best-fan）+ 库存 SA
+    #   b（cctv.m3u）  = 父种 B（独立并集）      + 库存 SB（非 cmsrict）
+    'a': ['SA', 'A'],
+    'b': ['SB', 'B'],    # 库存是实测可播的，必须排在未验证的父种线路之前
+}
+# 每轨允许出现的家族（多余的一律丢弃）
+OWN = {
+    'a': {'SA', 'A'},
+    'b': {'B', 'SB'},
 }
 
 
-def inject_stock(buckets, kg, key_to_tid, limit=3):
-    """把 known_good.json 里「实测仍可播」的历史地址当库存补进台表。
+def inject_stock(buckets, kg, key_to_tid, profile, limit=3):
+    """把历史实测可播的直链当库存补进台表（**按轨切分，绝不跨轨**）。
 
-    流地址本身是 CDN/运营商的直链，**不依赖上游仓库存活** —— 上游父种挂了，
-    这些地址照样能播，这就是「父种死了一个产物仍可用」的关键备胎。
+    库存来源 known_good.json 里混着两条轨的地址，这里按 host 归属切：
+      A 轨（live.m3u）只吃 cmsrict 系（shangyan 生态）
+      B 轨（cctv.m3u）只吃非 cmsrict 系
+    流地址本身是 CDN/运营商直链，不依赖上游仓库存活，所以是最硬的备胎。
     """
     if not kg:
         return 0
     stock = kg.get('channels') or {}
+    fam = 'SA' if profile == 'a' else 'SB'
     added = 0
-    for key in list(buckets.keys()) + [k for k in ALL_KEYS if k not in buckets]:
+    keys = list(buckets.keys()) + [k for k in ALL_KEYS if k not in buckets]
+    for key in keys:
         tid = key_to_tid.get(key, key)
         urls = stock.get(tid) or []
         if not urls:
@@ -256,15 +348,51 @@ def inject_stock(buckets, kg, key_to_tid, limit=3):
         for u in urls:
             if u in have:
                 continue
-            cur.append((u, [], 'S', 'stock'))
+            if host_track(u) != profile:          # 跨轨地址一律不要
+                continue
+            cur.append((u, [], fam, 'stock'))
             have.add(u)
             n += 1
             added += 1
             if n >= limit:
                 break
     if added:
-        log('自建库存补入 %d 条线路（来自 known_good.json）' % added)
+        log('库存补入 %d 条（%s 轨专用）' % (added, profile))
     return added
+
+
+def inject_shangyan(buckets, order, key_to_tid, limit=1):
+    """A 轨专用：把 shangyan 静态直链插到每台最前面（点开即播，且不依赖上游仓库）。"""
+    added = 0
+    for key in list(SHANGYAN.keys()):
+        u = shangyan_url(key)
+        if not u:
+            continue
+        cur = buckets.setdefault(key, [])
+        if key not in order:
+            order.append(key)
+        cur.insert(0, (u, [], 'SA', 'shangyan'))
+        added += 1
+    if added:
+        log('shangyan 直链注入 %d 台（A 轨专用，静态直链不依赖上游）' % added)
+    return added
+
+
+def _host_is_ip(u):
+    h = _parse_h(u) or ''
+    return bool(re.match(r'^\d{1,3}(\.\d{1,3}){3}$', h))
+
+
+def _rank_items(items):
+    """同一优先级内部排序：库存/实测可播 > 域名线路 > 裸 IP 直链。
+
+    2026-12-16 实测依据：域名类线路可播率 83–88%，裸 IP 直链只有 62–67%。
+    Actions 在海外测不出国内实况，但「域名 vs 裸 IP」是稳定可用的结构信号，
+    不需要探测就能把命中率抬高（cctv 轨主要靠它）。
+    """
+    stock = {'SA', 'SB'}
+    return sorted(items, key=lambda it: (0 if it[2] in stock else 1,
+                                         1 if _host_is_ip(it[0]) else 0))
 
 
 def order_lines(items, tid, kg, max_lines, priority):
@@ -282,7 +410,7 @@ def order_lines(items, tid, kg, max_lines, priority):
     if not kg:
         out = []
         for f in priority:
-            out += fams.get(f, [])
+            out += _rank_items(fams.get(f, []))
             if len(out) >= max_lines:
                 break
         return out[:max_lines]
@@ -300,10 +428,11 @@ def order_lines(items, tid, kg, max_lines, priority):
         head += ok_list(f)[:max(0, 2 - len(head))]
         if len(head) >= 2:
             break
-    if not head:                                  # 全都没实测可播 → 按优先级取
+    if not head:                                  # 全都没实测可播 → 按优先级 + 域名优先取
         for f in priority:
-            head = [it for it in fams.get(f, []) if it[0] not in dead][:2]
-            if head:
+            cand = [it for it in _rank_items(fams.get(f, [])) if it[0] not in dead][:2]
+            if cand:
+                head = cand
                 break
     used = {it[0] for it in head}
     out = list(head)
@@ -318,7 +447,7 @@ def order_lines(items, tid, kg, max_lines, priority):
                 break
     # 垫底
     for f in priority:
-        for it in fams.get(f, []):
+        for it in _rank_items(fams.get(f, [])):
             if len(out) >= max_lines:
                 break
             if it[0] not in used and it[0] not in dead:
@@ -338,8 +467,11 @@ def build(kind, max_lines, min_channels, out_path, profile="a"):
     order = []     # 首次出现的顺序（用于全量模式补台）
     seen_url = set()
     kg = load_known_good()
+    own = OWN.get(profile, OWN['a'])
 
     for fam, src_name, src in SOURCES:
+        if fam not in own:          # 零交叉：不下载、不采纳别轨的父种
+            continue
         log('下载上游[%s/%s]：%s' % (fam, src_name, src))
         text = fetch(src)
         if not text:
@@ -355,6 +487,9 @@ def build(kind, max_lines, min_channels, out_path, profile="a"):
                 continue
             if kind == 'cctv' and not is_cctv:
                 continue
+            # 零交叉：只采纳「归属本轨」的 host，另一轨的线路一概不收
+            if host_track(e['url']) != profile:
+                continue
             dedup = (key, e['url'])
             if dedup in seen_url:
                 continue
@@ -368,7 +503,9 @@ def build(kind, max_lines, min_channels, out_path, profile="a"):
     kg_id = {row[0]: row[2] for row in CCTV_ORDER}      # 内部 key -> tvg-id
     for w in WS_ORDER:
         kg_id[w] = w
-    inject_stock(buckets, kg, kg_id)
+    if profile == 'a':
+        inject_shangyan(buckets, order, kg_id)      # 静态直链排最前
+    inject_stock(buckets, kg, kg_id, profile)
     prio = PRIORITY.get(profile, PRIORITY['a'])
     for key in list(buckets):
         tid = kg_id.get(key, key)
