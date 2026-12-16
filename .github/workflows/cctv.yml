@@ -1,14 +1,5 @@
 name: CCTV Live (国内聚合源)
 
-# 【2026-12-16 B 轨判活来源（重要）】
-#   Actions 在海外（Azure），国内 IPTV 源按地域拒绝，测通/不通都不等于国内实况。
-#   所以 B 轨（cctv.m3u）的「哪条线路活着」不靠 Actions 探测，而靠两份本地材料：
-#     ① cctv.txt      用户本机测速工具对 cctv.m3u 的过滤结果（最可信，越新越好）
-#     ② stock_b.json  维护者对「B 轨无可用线路的台」做的定向补洞（9 台 / 14 条）
-#   脚本把它们并入库存，把实测可播的排到每台第一条；都没覆盖的台才退回上游顺序。
-#   另：脚本会结构性剔除网页型假地址（yangshipin 网页首页 / swf / videojs.php），
-#   这类地址是聚合源塞进来的播放页，不是流，放首位等于把该台首条直接废掉。
-#
 # 【2026-12-16 零交叉双轨 · cctv.m3u = B 轨（本文件）】
 #   cctv.m3u 与 live.m3u **完全隔离**（线路 URL 交集 0、共用主机 0），任一份挂掉另一份不受影响。
 #   B 轨 = 独立父种并集（zbds/ccsh/cs3306/bestK/hujingguang/dailyiptv/yuechan/suxuang/zbefine）
