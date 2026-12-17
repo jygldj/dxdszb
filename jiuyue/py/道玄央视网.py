@@ -292,6 +292,29 @@ class Spider(Spider):
 
     AREAS = ['内地（大陆）', '港澳台', '其他']
 
+    # ==================== 栏目大全（央视频 lanmu 栏目） ====================
+    # 参考 js/央视大全.js 的「栏目大全」分类：
+    #   列表  GET /lanmu/columnSearch?&fl=&fc=&cid=&p=<页>&n=<每页>&serviceId=tvcctv&t=json
+    #         → response.docs[]，栏目 id 取 lastVIDE.videoSharedCode（32 位 guid）
+    #   详情  GET /video/videoinfoByGuid?guid=<guid>  → ctid
+    #         GET /NewVideo/getVideoListByColumn?id=<ctid>&d=&p=1&n=100&sort=desc&mode=0
+    #   播放  复用 _vod_player（guid → 明文旅 hls.cntv.lxdns.com，_usable 校验 0x47 且非 UDRM）
+    # 实测（2026-12-17）：349 个栏目；列表/详情/播放三段链路均 200 且首分片 0x47 明文 TS。
+    COL_TID = '栏目大全'
+    COL_PAGE_SIZE = 100
+    # 一级分类（column_firstclass）——实测 349 条栏目的一级分类分布
+    COL_CATS = ['综艺', '科教', '体育', '新闻', '少儿', '军事', '法治', '音乐',
+                '纪实', '戏曲', '农业', '生活', '经济', '动画', '健康', '电影电视剧',
+                '青少', '乡村故事']
+    # 频道（column_name 频道名）——实测 349 条栏目的频道分布（Top 全表）
+    COL_CHANNELS = ['CCTV-1 综合', 'CCTV-14 少儿', 'CCTV-12 社会与法', 'CCTV-3 综艺',
+                    'CCTV-5 体育', 'CCTV-4 (亚洲)', 'CCTV-7 国防军事', 'CCTV-13 新闻',
+                    'CCTV-10 科教', 'CCTV-15 音乐', 'CCTV-2 财经', 'CCTV-11 戏曲',
+                    'CCTV-6 电影', 'CCTV-8 电视剧', 'CCTV-9 纪录', 'CCTV-17 农业农村',
+                    'CCTV-9 纪录']
+    # 详情选集上限（丙案：只取最近若干集，不做全量分页）
+    COL_EPISODES = 20
+
     # 点播线路（高 -> 低），目标码率 kbps；plain 明文旅仅 450 / 850 两档真实可用
     VOD_LINES = ['高清', '标清', '流畅']
     VOD_TARGET = {'高清': 850, '标清': 450, '流畅': 450}
@@ -476,6 +499,8 @@ class Spider(Spider):
         # 直播栏目 / 点播栏目依次排列：央视、卫视、其他 + 4 个点播分类
         classes = [{'type_id': tid, 'type_name': tid} for tid, _gs in self.LIVE_CLASSES]
         classes += [{'type_id': n, 'type_name': n} for n, _ in self.CATS]
+        # 栏目大全（排在点播分类之后）
+        classes.append({'type_id': self.COL_TID, 'type_name': self.COL_TID})
 
         filters = {}
         # 直播：栏目内分组筛选（仅央视栏提供 央视 / CGTN / 剧场）
@@ -500,6 +525,13 @@ class Spider(Spider):
             fl.append({'key': 'letter', 'name': '字母', 'value':
                        [{'n': '全部', 'v': ''}] + [{'n': chr(c), 'v': chr(c)} for c in range(65, 91)]})
             filters[name] = fl
+        # 栏目大全：一级分类（服务端 fc 生效）+ 频道（本地按 channel_name 过滤）
+        filters[self.COL_TID] = [
+            {'key': 'fc', 'name': '分类', 'value':
+             [{'n': '全部', 'v': ''}] + [{'n': c, 'v': c} for c in self.COL_CATS]},
+            {'key': 'ch', 'name': '频道', 'value':
+             [{'n': '全部', 'v': ''}] + [{'n': c, 'v': c} for c in self.COL_CHANNELS]},
+        ]
         return {'class': classes, 'filters': filters}
 
     def homeVideoContent(self):
@@ -508,6 +540,8 @@ class Spider(Spider):
     def categoryContent(self, tid, pg, filter, extend):
         if self._live_groups(tid) is not None:
             return self._live_category(tid, pg, extend)
+        if tid == self.COL_TID:
+            return self._col_category(pg, extend)
         return self._vod_category(tid, pg, extend)
 
     # ==================== 详情 / 播放 ====================
@@ -520,6 +554,9 @@ class Spider(Spider):
             vid = vid.split('$')[-1]
         if vid.startswith('LIVE:'):
             return self._live_detail(vid[5:])
+        # 栏目大全：vod_id 形如 "COL:<guid>"（以免与点播 VIDA… 混淆）
+        if vid.startswith('COL:'):
+            return self._col_detail(vid[4:])
         return self._vod_detail(vid)
 
     def playerContent(self, flag, id, vipFlags):
@@ -1300,6 +1337,117 @@ class Spider(Spider):
             'vod_pic': meta.get('image') or first.get('image') or '',
             'vod_content': meta.get('brief') or first.get('brief') or '',
             'vod_year': (first.get('time') or '')[:4],
+            'vod_remarks': '%d集' % len(eps),
+            'vod_play_from': '$$$'.join(self.VOD_LINES),
+            'vod_play_url': '$$$'.join([play] * len(self.VOD_LINES)),
+        }
+        return {'list': [vod]}
+
+    # ==================== 栏目大全（央视频 lanmu 栏目） ====================
+    def _col_category(self, pg, extend):
+        """栏目大全列表：/lanmu/columnSearch 分页；fc 服务端生效，频道本地过滤。"""
+        extend = extend or {}
+        fc = (extend.get('fc') or '').strip()
+        ch = (extend.get('ch') or '').strip()
+        try:
+            pg = max(1, int(pg))
+        except Exception:
+            pg = 1
+        size = self.COL_PAGE_SIZE
+        # 频道筛选走本地，故多取几页再过滤，避免翻页漏项
+        want_pages = 1 if not ch else 4
+        rows = []
+        total = 0
+        for p in range(pg, pg + want_pages):
+            params = {
+                'fl': '', 'fc': fc, 'cid': '',
+                'p': str(p), 'n': str(size),
+                'serviceId': 'tvcctv', 't': 'json',
+            }
+            j = self._get_json('/lanmu/columnSearch', params) or {}
+            resp = j.get('response') or {}
+            if not total:
+                try:
+                    total = int(resp.get('numFound') or 0)
+                except Exception:
+                    total = 0
+            docs = resp.get('docs') or []
+            if not docs:
+                break
+            rows.extend(docs)
+            if ch:
+                rows = [d for d in rows if (d.get('channel_name') or '') == ch]
+                if len(rows) >= size:
+                    break
+        vlist = []
+        for it in rows[:size]:
+            lv = it.get('lastVIDE') or {}
+            guid = lv.get('videoSharedCode') or ''
+            name = it.get('column_name') or ''
+            if not guid or not name:
+                continue
+            remarks = it.get('column_playdate') or it.get('column_firstclass') or ''
+            vlist.append({
+                'vod_id': 'COL:' + guid,
+                'vod_name': name,
+                'vod_pic': it.get('column_logo') or it.get('column_photo') or '',
+                'vod_remarks': remarks,
+                'vod_year': '',
+                'vod_area': it.get('channel_name') or '',
+                'vod_actor': it.get('column_firstclass') or '',
+            })
+        if total:
+            pagecount = max(1, (total + size - 1) // size)
+        else:
+            pagecount = max(1, pg)
+        return {'list': vlist, 'page': pg, 'pagecount': pagecount,
+                'limit': size, 'total': total or len(vlist)}
+
+    def _col_detail(self, guid):
+        """栏目详情：guid → videoinfoByGuid → ctid → getVideoListByColumn → 选集。
+        选集取最近 COL_EPISODES 集（丙案，不做全量分页）。"""
+        if not re.match(r'^[0-9a-fA-F]{32}$', guid or ''):
+            return {'list': []}
+        info = self._get_json('/video/videoinfoByGuid',
+                               {'guid': guid, 'serviceId': 'tvcctv'}) or {}
+        ctid = info.get('ctid') or ''
+        if not ctid:
+            return {'list': []}
+        j = self._get_json('/NewVideo/getVideoListByColumn', {
+            'id': ctid, 'd': '', 'p': '1', 'n': '100',
+            'sort': 'desc', 'mode': '0', 'serviceId': 'tvcctv', 't': 'json',
+        }) or {}
+        items = ((j.get('data') or {}).get('list')) or []
+        eps = []
+        for i, it in enumerate(items, 1):
+            g = it.get('guid') or ''
+            if not g:
+                continue
+            eps.append({
+                'name': self._ep_name(it.get('title') or '') or ('第%d集' % i),
+                'guid': g,
+                'raw': it.get('title') or '',
+                'image': it.get('image') or '',
+                'brief': it.get('brief') or '',
+                'time': it.get('time') or it.get('focus_date') or '',
+            })
+            if len(eps) >= self.COL_EPISODES:
+                break
+        if not eps:
+            return {'list': []}
+        first = eps[0]
+        title = info.get('title') or ''
+        # 栏目名优先取栏目自身名（去掉《》），标题仅作兜底
+        name = self._album_name(title) or title or '栏目'
+        play = '#'.join('%s$%s' % (e['name'], e['guid']) for e in eps)
+        vod = {
+            'vod_id': 'COL:' + guid,
+            'vod_name': name,
+            'vod_pic': info.get('img') or first.get('image') or '',
+            'vod_content': info.get('brief') or first.get('brief') or '',
+            'vod_year': (first.get('time') or '')[:4],
+            'vod_area': info.get('channel') or '',
+            'vod_actor': info.get('fc') or info.get('sc') or '',
             'vod_remarks': '%d集' % len(eps),
             'vod_play_from': '$$$'.join(self.VOD_LINES),
             'vod_play_url': '$$$'.join([play] * len(self.VOD_LINES)),

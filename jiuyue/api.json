@@ -116,27 +116,6 @@
       "filterable": 0
     },
     {
-      "key": "py_财经节目",
-      "name": "🎧财经节目ᵖʸ｜华飞看盘+雪球",
-      "type": 3,
-      "api": "./py/财经节目.py",
-      "searchable": 1,
-      "quickSearch": 0,
-      "filterable": 0,
-      "style": {
-        "type": "rect",
-        "ratio": 1
-      },
-      "playerType": 2
-    },
-    {
-      "key": "农民影视",
-      "name": "🌾农民｜蓝光秒播",
-      "type": 3,
-      "api": "csp_Wwys",
-      "ext": "https://vip.wwgz.cn:5200"
-    },
-    {
       "key": "py_南瓜",
       "name": "🎃南瓜ᵖʸ｜秒播",
       "type": 3,
@@ -221,17 +200,6 @@
       }
     },
     {
-      "key": "皮蛋",
-      "name": "🏝皮蛋┃多线",
-      "type": 3,
-      "api": "csp_PianDiGuard",
-      "jar": "./fty.jar;md5;5016465ca87e33ac85c3d8468a44fcd5",
-      "timeout": 10,
-      "searchable": 1,
-      "quickSearch": 1,
-      "changeable": 1
-    },
-    {
       "key": "文采",
       "name": "💮文采┃秒播",
       "type": 3,
@@ -277,15 +245,15 @@
       "ext": "rfOIzPkSUkANv6AT2prC8en3+Trbx4jq3i8iepe3AAlFJlcJ8nEyo7U0Zv5Ly99uvDeRbsAQwngm4DhwCew4GZ2NpO2FWja5GbiLw/2+VyOxmwVkfRMWv4r7F0yFFcgHZdBu8XhZS17qCOz4hFXmThTNJJ6r6izqIDiy35MRVt1r5SFVFYMtnUTQrp+ZBiYW36CCI5fykR7RtA1QQQjazGJoVUFvZT57WbmPsbmEq4PL3sG/d+4AaXHujcfaLgOj2edXRYrRLyZgRDXu5rPlrch5yOPchlAyQA15/MbFhVwQeGBiKp/Ol0PSYQ0L1LYiplgqx0aqcFWB3SSrfadD1ta+PdJhQi6Ns55eNKyCrQIerEX3CWe/XK76nWvQ56ODrocvbicwZNeFBEManAuunz1sNQ2DrzHETbmz4uIhIKURTSi2DzPpheVx1xMUpM0KdwYvDStMdYpN338GiDAa0ljQjoKl4a1pZL7G+94WHpgTaMYHOYBZQWdjR4LFZ8IbYaWLmbViXGQ0Q1467upx9DPMuiXhyvxJcKCd25sXD7kQb7RxdFMuy0DUzXHYRuD9"
     },
     {
-      "key": "比特",
-      "name": "🍄比特┃不卡",
+      "key": "py_华数",
+      "name": "📱华数ᵖʸ｜APP",
       "type": 3,
-      "api": "csp_BttwooGuard",
-      "jar": "./fty.jar;md5;5016465ca87e33ac85c3d8468a44fcd5",
-      "timeout": 10,
+      "api": "./py/华数.py",
       "searchable": 1,
+      "changeable": 1,
       "quickSearch": 1,
-      "changeable": 1
+      "filterable": 1,
+      "playerType": 2
     },
     {
       "key": "花生",
@@ -349,15 +317,11 @@
       }
     },
     {
-      "key": "py_华数",
-      "name": "📱华数ᵖʸ｜APP",
+      "key": "农民影视",
+      "name": "🌾农民｜蓝光秒播",
       "type": 3,
-      "api": "./py/华数.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
+      "api": "csp_Wwys",
+      "ext": "https://vip.wwgz.cn:5200"
     },
     {
       "key": "py_农民",
@@ -620,12 +584,6 @@
       "ext": "https://m.ting15.com"
     },
     {
-      "key": "275听书",
-      "name": "📖275听书｜小说听书",
-      "type": 3,
-      "api": "https://g.blfrp.cn/https://raw.githubusercontent.com/tushen6/Tomorrow/master/py/275听书.py"
-    },
-    {
       "key": "博看听书",
       "name": "📕博看丨听书资源",
       "type": 3,
@@ -682,24 +640,6 @@
       "filterable": 0
     },
     {
-      "key": "py_哔哩",
-      "name": "🐍哔哩",
-      "type": 3,
-      "api": "./py/哔哩.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0
-    },
-    {
-      "key": "py_哔哩直播",
-      "name": "🐍哔哩直播",
-      "type": 3,
-      "api": "./py/哔哩直播.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0
-    },
-    {
       "key": "py_短剧聚合1",
       "name": "🐍短剧聚合1",
       "type": 3,
@@ -716,60 +656,6 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
-    },
-    {
-      "key": "py_九合一版",
-      "name": "🦋蝴蝶｜夜",
-      "type": 3,
-      "api": "./py/九合一.py",
-      "searchable": 0,
-      "quickSearch": 0,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
-      "key": "py_黄豆",
-      "name": "📱黄豆网ᵖʸ｜夜",
-      "type": 3,
-      "api": "./py/黄豆短剧.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
-      "key": "py_黄果",
-      "name": "📱黄果网ᵖʸ｜夜",
-      "type": 3,
-      "api": "./py/黄果短剧.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
-      "key": "py_熊猫",
-      "name": "📱熊猫ᵖʸ｜夜",
-      "type": 3,
-      "api": "./py/熊猫秒播.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
-      "key": "py_一起随缘",
-      "name": "📱随缘ᵖʸ｜夜",
-      "type": 3,
-      "api": "./py/一起随缘.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
     },
     {
       "key": "一起影视",
@@ -797,12 +683,6 @@
         "platform_version": "TP1A.220624.014",
         "user_agent": "Dart/3.11 (dart:io)"
       }
-    },
-    {
-      "key": "懂片",
-      "name": "懂片 • 影视",
-      "type": 3,
-      "api": "csp_DongPian"
     },
     {
       "key": "星辰影视",
@@ -852,6 +732,24 @@
         "n": "哔哩合集",
         "cookie": "http://127.0.0.1:9978/file/TVBox/bili_cookie.txt"
       }
+    },
+    {
+      "key": "py_哔哩直播",
+      "name": "🐍哔哩直播",
+      "type": 3,
+      "api": "./py/哔哩直播.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "py_哔哩",
+      "name": "🐍哔哩影视",
+      "type": 3,
+      "api": "./py/哔哩.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
     },
     {
       "key": "哔哩视频",
@@ -954,13 +852,67 @@
         "type": "rect",
         "ratio": 1.618
       }
+    },
+    {
+      "key": "py_九合一版",
+      "name": "🦋蝴蝶｜夜",
+      "type": 3,
+      "api": "./py/九合一.py",
+      "searchable": 0,
+      "quickSearch": 0,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_黄豆",
+      "name": "📱黄豆网ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/黄豆短剧.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_黄果",
+      "name": "📱黄果网ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/黄果短剧.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_熊猫",
+      "name": "📱熊猫ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/熊猫秒播.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
+      "key": "py_一起随缘",
+      "name": "📱随缘ᵖʸ｜夜",
+      "type": 3,
+      "api": "./py/一起随缘.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
     }
   ],
   "lives": [
     {
-      "name": "📡道玄cctv",
+      "name": "移动itv",
       "type": 0,
-      "url": "https://dxdszb.pages.dev/cctv.m3u",
+      "url": "https://dxdszb.pages.dev/itv.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
       "playerType": 2,
       "timeout": 10
@@ -982,9 +934,9 @@
       "timeout": 10
     },
     {
-      "name": "移动itv",
+      "name": "📡道玄cctv",
       "type": 1,
-      "url": "https://dxdszb.pages.dev/itv.txt",
+      "url": "https://dxdszb.pages.dev/cctv.m3u",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
       "playerType": 2,
       "timeout": 10
