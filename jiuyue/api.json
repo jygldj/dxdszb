@@ -930,6 +930,7 @@
       "type": 1,
       "url": "https://dxdszb.pages.dev/dxds.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
