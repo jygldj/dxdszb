@@ -39,7 +39,13 @@ except ImportError:
 class Spider(Spider):
 
     # ===== 站点配置 =====
+    # 可可影视三个入口（同一片库，互为备胎）：init 时 _probe_domain() 逐个探测，
+    # 谁可用选谁；某个入口失效时自动切到下一个，无需改 api.json。
+    # 顺序（2026-12-18 优化：秒回无挑战的放首位，加快加载）：
+    #   kkys20（无挑战页·秒回）→ 裸 IP（DNS 挂了也能连）→ kkys03（有 cdndefend 挑战页·需 PoW 求解，垫底）。
     DOMAINS = [
+        'https://www.kkys20.com',
+        'https://103.51.147.112:51120',
         'https://www.kkys03.com',
     ]
 

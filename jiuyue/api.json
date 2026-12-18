@@ -17,10 +17,10 @@
       "api": "csp_LocalFile"
     },
     {
-      "key": "py_我的节目",
-      "name": "⭐我的｜节目合集",
+      "key": "py_2148",
+      "name": "⭐2148｜移动云盘",
       "type": 3,
-      "api": "./py/我的节目.py",
+      "api": "./py/2148移动云盘.py",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 0,
@@ -40,10 +40,10 @@
       }
     },
     {
-      "key": "py_我的节目2",
-      "name": "⭐红的｜云盘视频歌曲",
+      "key": "py_0117",
+      "name": "⭐0117｜移动云盘",
       "type": 3,
-      "api": "./py/我的节目2.py",
+      "api": "./py/0117移动云盘.py",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 0,
@@ -80,10 +80,10 @@
       "playerType": 2
     },
     {
-      "key": "py_道玄央视网",
-      "name": "📺道玄ᵖʸ｜央视网",
+      "key": "py_道玄央视",
+      "name": "📺道玄ᵖʸ｜央视",
       "type": 3,
-      "api": "./py/道玄央视网.py",
+      "api": "./py/道玄央视.py",
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 1,
@@ -197,6 +197,27 @@
         "site": "./js/app_xpg_android.txt",
         "version": "1.0.0.3",
         "decrypt": "1"
+      }
+    },
+    {
+      "key": "py_xpg",
+      "name": "🍎小苹果ᵖʸ｜APP",
+      "type": 3,
+      "api": "./py/小苹果2.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+,
+      "ext": {
+        "appName": "小苹果",
+        "publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCduNEnfxGaLuQRk5ABzXHhPV43zi00sCHjLo8BYc+Wi6xXm2b4v0i28Sq4WlNCKhseft9fz8kO/qLr6/022o1RcuOU7e4GFL3U9WnNODwRBYSYWd+K8nqpI/tAUDmZEBGRWqjrc7x6aMl3A+xpnWkLbPCLsuhbuuUE3tv09oeOpwIDAQAB",
+        "dataKey": "S0VNDTJHOFHHCNMRAW5IV2TOS2PBPQ==",
+        "dataIv": "OC1A06E197EF10CF3F6058CA7A803B5E",
+        "pkg": "com.juechufsh.android.xpg1",
+        "version": "1.0.0.3",
+        "site": "./js/app_xpg_android.txt"
       }
     },
     {
@@ -338,7 +359,7 @@
       "key": "py_可可",
       "name": "📱可可ᵖʸ｜APP",
       "type": 3,
-      "api": "./py/可可2.py",
+      "api": "./py/可可.py",
       "searchable": 1,
       "changeable": 1,
       "quickSearch": 1,
@@ -350,28 +371,6 @@
       "name": "📱独播ᵖʸ｜APP",
       "type": 3,
       "api": "./py/独播库.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
-      "key": "py_小皮影视",
-      "name": "📱彪蒂ᵖʸ｜APP",
-      "type": 3,
-      "api": "./py/小皮影院.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
-      "key": "py_xpg",
-      "name": "🍎小苹果ᵖʸ｜APP",
-      "type": 3,
-      "api": "./py/小苹果.py",
       "searchable": 1,
       "changeable": 1,
       "quickSearch": 1,
