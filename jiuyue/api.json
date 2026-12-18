@@ -913,6 +913,7 @@
       "type": 0,
       "url": "https://dxdszb.pages.dev/itv.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -925,9 +926,17 @@
       "timeout": 10
     },
     {
-      "name": "TV本地",
+      "name": "银河直播",
       "type": 1,
       "url": "https://dxdszb.pages.dev/dxds.txt",
+      "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "playerType": 2,
+      "timeout": 10
+    },
+    {
+      "name": "📡咪咕直播",
+      "type": 1,
+      "url": "http://www.52top.com.cn:678/downloads/migu.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
       "playerType": 2,
       "timeout": 10
@@ -940,6 +949,7 @@
       "playerType": 2,
       "timeout": 10
     },
+
     {
       "name": "易发在线",
       "type": 1,
