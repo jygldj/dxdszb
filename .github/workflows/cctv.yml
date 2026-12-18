@@ -1,74 +1,28 @@
-name: CCTV Live (国内聚合源)
+name: CCTV Live (裤佬源)
 
-# 【2026-12-16 零交叉双轨 · cctv.m3u = B 轨（本文件）】
-#   cctv.m3u 与 live.m3u **完全隔离**（线路 URL 交集 0、共用主机 0），任一份挂掉另一份不受影响。
-#   B 轨 = 独立父种并集（zbds/ccsh/cs3306/bestK/hujingguang/dailyiptv/yuechan/suxuang/zbefine）
-#         + 非 shangyan 的历史实测库存（known_good.json 里属于本轨的那一半）
-#   **本轨绝不使用 shangyan 直链**（那是 A 轨的故障域），脚本会按 host 自动剔除。
-#   现状：56 台 / 首条可播约 70%；B 轨父种全挂时仍有 44 台 / 首条 86%（靠库存）。
-#   定位是「保命备胎」：A 轨出了事，这一份独立可用。
+# 【2026-12-18 换源：换成「裤佬」】
+#   上游：https://iptv.445569.xyz/live.m3u（地址见仓库 资料夹/裤佬.txt）
+#   只要三块：🇨🇳央卫视频道 + 🇨🇳各省频道（🇨🇳××频道）+ 🍟ITV[移动]
+#   其它分组全部剔除（港澳台/香港/虎牙/斗鱼/抖音/Twitch/YY/TikTok/酷狗/
+#   🍟NewTV[移动]、🍟内网[移动]、🍟BestTV[移动]、🍟咪视界[*]、
+#   体育/赛事回放/影视/动漫/少儿/音乐/收藏/日韩美/澳门/澳女篮/TG 频道 …）。
+#   分组标题沿用源原文（含 emoji）；tvg-id 对齐 dx-epg（dx-epg.pages.dev/epg.gz）。
 #
-# 【2026-12-15 换源说明 · 为什么要改】
-#   本 workflow 原先是「自建央视频签名」：在 Actions 里调 bkliveinfo.ysp.cctv.cn
-#   现签 token 写进 cctv.m3u。此路已废，根因是 **签发 IP**：
-#     · 央视频 CDN 按出口 IP 做授权，GitHub Actions 跑在海外（Azure），
-#       签出来的 token 在国内播放器上取流会被 ACL 拦成 403；
-#     · 实测本地用这份 cctv.m3u 抽样：CCTV-1/2/3/4/6/7 全部 403 —— 一条都不通。
-#   同时原上游 Guovin（ipv4.m3u）也已大面积失效：本地抽样央视频道 0/10 可播。
-#   ⇒ 改为「国内多源聚合 + 只留央视」，脚本 .github/scripts/build_live.py 一处维护。
+# 【频率：每天一次】
+#   cron '17 3 * * *'（UTC）= 北京时间 11:17。
+#   裤佬源基本稳定（以前用过），一天一更即可。
 #
-# 【2026-12-15 二次修订 · 加卫视 + 首条必可播】
-#   ① 主公实测反馈：cctv.m3u 只有央视、但很流畅；live.m3u 0% 可播。
-#      两份的央视线路逐条相同（首条 URL 一字不差），差别只在规模：
-#      cctv.m3u 43KB/185 条能播，live.m3u 107KB/445 条全灭 → 判定为播放器
-#      对条目数/体积上限所致（同内容不同体积，一活一死）。
-#      故两份产物统一为 **每台 3 条**（约 40KB/167 条），与能播的那份同一量级。
-#   ② 本文件改为 kind=all：cctv.m3u 现在也含卫视（56 台：央视 19 + 卫视 37）。
-#   ③ 新增 known_good.json：由 .github/scripts/probe_known_good.py 在**国内网络**
-#      实测生成并提交，build_live.py 据此把「确定能播」的排到每台第一条，
-#      实测死掉的直接剔除。实测结果：每台首条可播率 98%（55/56）。
-#      注意：Actions 在海外，**不要**在 workflow 里做判活，海外结果与国内不符。
-#
-# 【2026-12-16 双父种改造 · 与 live.m3u 父种分离】
-#   本文件原来的父种与 sync.yml 完全一致 → 父种挂了两个产物一起死，没有备胎。
-#   现改为「双父种 + 自建库存」：
-#     · cctv.m3u 主父种 = B（zbds+ccsh+cs3306+bestK+hujingguang 并集）
-#       优先级 B > S > A（A=best-fan，只在 B/S 都没线路时兜底）
-#     · live.m3u 主父种 = A（best-fan），优先级 A > B > S
-#     · S = 自建库存（known_good.json 里历次实测仍可播的直链，不依赖任何仓库存活）
-#   实测：B 父种今天只覆盖 27/58 台，其余台 B/S 无可用线路时才回落到 A，
-#        因此 56 台里 33 台的首条线路来自 B/S，与 live.m3u 不同源；
-#        另 23 台今天不存在「非 best-fan」的可用线路，属现实上限。
-#
-# 【上游与实测（2026-12-15 本地国内网络，m3u8 + 首分片 TS 同步字双重校验）】
-#     · best-fan/iptv-sources cn_cctv.m3u8   央视 18 台 184 条，抽样可播 75%  ← 主源
-#     · live.zbds.top（vbskycn/iptv）         6 小时一更，国内可直连            ← 副源
-#     · CCSH/IPTV live_lite.m3u              线路最多，可播率低，仅补缺台       ← 补源
-#   换源后本文件实测：19 台 / 首条可播 15 台 / 至少一条可播 18 台（唯 CCTV-16 当时全灭）。
-#
-# 【为什么每 4 小时跑】
-#   主源每日更新、副源 6 小时更新；4 小时一次既跟得上，又不浪费 Actions 额度。
-#   失败时保留上一份产物不动（脚本频道数低于阈值直接不写盘）。
-#
-# 【多线路设计】
-#   同一频道写多条「完全同名 + 同 tvg-id」的连续条目，TVBox/酷9/OK影视/TiviMate
-#   会自动合并成一路的多个备选源，线路失效自动换下一条。
-#   线路顺序由 known_good.json 决定：国内实测可播的排前面（点开即播），
-#   实测死掉的剔除；未实测的新线路排在实测可用之后兜底。
+# 【失败保护】
+#   上游下载失败 / 产物不是 m3u / 条目数 < 500 → 恢复上一份 cctv.m3u，不写盘。
 
 on:
   schedule:
-    - cron: '17 */4 * * *'
+    - cron: '17 3 * * *'
   workflow_dispatch:
-    inputs:
-      max_lines:
-        description: '每台最多挂几条线路（同台同 tvg-id 自动合并换源）'
-        required: false
-        default: '10'
 
 jobs:
   fetch:
-    name: 聚合 B 轨直播源 → cctv.m3u
+    name: 裤佬直播源 → cctv.m3u
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -85,17 +39,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 聚合 B 轨源（只用标准库，无需 pip）
+      - name: 生成 cctv.m3u（裤佬源 · 央卫 + 各省 + ITV移动）
         id: build
-        env:
-          MAX_LINES: ${{ inputs.max_lines || '3' }}
         run: |
           set -e
           if [ -f cctv.m3u ]; then cp cctv.m3u cctv.m3u.bak; fi
 
-          python3 .github/scripts/build_live.py \
-            --kind all --profile b --max-lines "${MAX_LINES}" --min-channels 15 \
-            --out cctv.m3u.new
+          python3 .github/scripts/build_cctv_kulao.py --out cctv.m3u.new
           mv cctv.m3u.new cctv.m3u
 
           # 产物校验
@@ -106,9 +56,9 @@ jobs:
             exit 0
           fi
           NCH=$(grep -c '^#EXTINF' cctv.m3u || true)
-          echo "线路数: ${NCH}"
-          if [ "${NCH:-0}" -lt 20 ]; then
-            echo "::error::线路数 ${NCH} 过少，视为上游异常，恢复备份"
+          echo "条目数: ${NCH}"
+          if [ "${NCH:-0}" -lt 500 ]; then
+            echo "::error::条目数 ${NCH} 过少，视为上游异常，恢复备份"
             if [ -f cctv.m3u.bak ]; then cp cctv.m3u.bak cctv.m3u; fi
             echo "changed=false" >> $GITHUB_OUTPUT
             exit 0
@@ -120,7 +70,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## 📺 央视直播源（国内聚合）"
+            echo "## 📺 裤佬直播源（央卫 + 各省 + ITV移动）"
             echo ""
             echo "| 项 | 值 |"
             echo "|---|---|"
@@ -129,17 +79,15 @@ jobs:
           if [ -f "$f" ]; then
             sz=$(wc -c < "$f")
             cnt=$(grep -c '^#EXTINF' "$f" || true)
-            ch=$(grep -c '^#EXTINF' "$f" | cat)
-            uniq=$(grep -o 'tvg-id="[^"]*"' "$f" | sort -u | wc -l)
+            grp=$(grep -o 'group-title="[^"]*"' "$f" | sort -u | wc -l)
             last=$(git log -1 --date=short --format='%ad' -- "$f" 2>/dev/null || echo '未知')
-            echo "| 文件 | $f |" >> $GITHUB_STEP_SUMMARY
             echo "| 大小 | $sz B |" >> $GITHUB_STEP_SUMMARY
-            echo "| 频道数 | $uniq |" >> $GITHUB_STEP_SUMMARY
-            echo "| 线路数 | $cnt |" >> $GITHUB_STEP_SUMMARY
+            echo "| 条目数 | $cnt |" >> $GITHUB_STEP_SUMMARY
+            echo "| 分组数 | $grp |" >> $GITHUB_STEP_SUMMARY
             echo "| 最近更新 | $last |" >> $GITHUB_STEP_SUMMARY
             ts=$(git log -1 --format=%ct -- "$f" 2>/dev/null || echo 0)
             hours=$(( ($(date +%s) - ${ts:-0}) / 3600 ))
-            if [ "${hours:-999}" -ge 12 ]; then
+            if [ "${hours:-999}" -ge 36 ]; then
               echo "::warning::$f 已 ${hours} 小时没有实质更新，上游可能已失效"
             fi
           else
