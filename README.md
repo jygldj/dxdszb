@@ -50,7 +50,7 @@
 - **EPG 对齐**：`tvg-id` 取 `dx-epg`（`https://dx-epg.pages.dev/epg.gz` 的 `<channel id="...">`）。
   同名直接对齐；少数走别名表（`中国教育1台→CETV1`、`BRTV纪实科教→北京纪实科教`、
   `CGTN阿语→CGTN阿拉伯语`、`湖南卫视4K→湖南卫视` …）。地市县级台 EPG 没有的就不写 `tvg-id`。
-  当前 839 条中 319 条命中。`tvg-logo` 沿用源给的 `epg.112114.xyz` 台标。
+  当前 839 条中 319 条命中。`tvg-logo` 统一用 gitee myTVlogo 裸名库（见「EPG 与台标」）。
 - **更新**：每天 UTC 03:17（北京时间 11:17）跑一次。
 - **失败保护**：上游下载失败 / 产物不是 m3u / 条目数 < 500 → 恢复上一份 `cctv.m3u`，不写盘。
 
@@ -113,9 +113,10 @@ python3 .github/scripts/build_cctv_kulao.py --out cctv.m3u
   m3u 播放器认 `#EXTM3U` 头的 `x-tvg-url="https://dx-epg.pages.dev/epg.gz"`；
   `jiuyue/api.json` 的 `lives` 条目 `epg` 指向 `https://dx-epg.pages.dev/epg/{date}/{name}.json`；
   广播走 `radio.gz`（约 8KB，2G 盒子友好）。
-- **台标**：`live.m3u` 用 gitee `myTVlogo` 裸名库
-  `https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png`；
-  `cctv.m3u` 沿用裤佬源给的 `epg.112114.xyz` 台标地址。
+- **台标**：`live.m3u` 与 `cctv.m3u` 都用 gitee `myTVlogo` 裸名库
+  `https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png`。
+  （2026-12-18 起 `cctv.m3u` 也从源给的 `epg.112114.xyz` 换过来——该域名整台不可达，TCP 80/443 超时；
+  `cctv.m3u` 里约 56.9% 的台名可在库里命中：央视/卫视全有，区县台缺，播放器显示空。）
 
 ## 与 APK / TVBox 的关系
 
