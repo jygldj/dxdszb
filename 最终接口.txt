@@ -13,13 +13,18 @@ EPG gzip                     | `https://dx-epg.pages.dev/epg.gz` | 与能用源�
 EPG gzip                    | `https://dx-epg.pages.dev/epg.xml.gz` | 备用 |
 EPG XMLTV                | `https://dx-epg.pages.dev/epg.xml` | 原始 XML |
 
-CDN加速：
-https://cdn.jsdelivr.net/gh/jygldj/dxdszb@main/shiguang/api.json
-https://cdn.jsdelivr.net/gh/jygldj/dxdszb@main/jiuyue/api.json
-
-https://cdn.jsdelivr.net/gh/jygldj/dxdszb@main/jiuyue/api.json
 
 assets://dxds/jiuyue.json
 优质直播线路：
+裤佬
 https://iptv.445569.xyz/live.m3u
+52top咪咕
 http://www.52top.com.cn:678/downloads/migu.txt
+Kimentanm咪咕
+https://gh-proxy.com/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u   咪咕源
+https://gh.aptv.app/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u
+就看电视
+https://www.9kds.com/tool/txt/files/yiwu369/ku9.txt
+
+组播咪咕
+https://wget.la/https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt

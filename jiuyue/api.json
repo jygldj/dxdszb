@@ -359,7 +359,7 @@
       "key": "py_可可",
       "name": "📱可可ᵖʸ｜APP",
       "type": 3,
-      "api": "./py/可可.py",
+      "api": "./py/可可1.py",
       "searchable": 1,
       "changeable": 1,
       "quickSearch": 1,
@@ -935,7 +935,15 @@
       "timeout": 10
     },
     {
-      "name": "📡咪咕直播",
+      "name": "📡Kimentanm咪咕",
+      "type": 1,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "playerType": 2,
+      "timeout": 10
+    },
+    {
+      "name": "📡52top咪咕",
       "type": 1,
       "url": "http://www.52top.com.cn:678/downloads/migu.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
@@ -950,11 +958,26 @@
       "playerType": 2,
       "timeout": 10
     },
-
+    {
+      "name": "组播咪咕",
+      "type": 1,
+      "url": "https://wget.la/https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+      "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "playerType": 2,
+      "timeout": 10
+    },
     {
       "name": "易发在线",
       "type": 1,
       "url": "https://ghproxy.icu/github.com/fafa002/yf2025/blob/main/yiyifafa.txt",
+      "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "playerType": 2,
+      "timeout": 10
+    },
+    {
+      "name": "就看电视",
+      "type": 1,
+      "url": "https://www.9kds.com/tool/txt/files/yiwu369/ku9.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
       "playerType": 2,
       "timeout": 10
