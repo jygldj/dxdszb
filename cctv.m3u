@@ -383,6 +383,16 @@ https://live.rong-lixin.com/hls/lixinxw/playlist.m3u8
 http://60.171.171.101:8278/rtmp_export/video22.m3u8
 #EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="金寨综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%87%91%E5%AF%A8%E7%BB%BC%E5%90%88.png",金寨综合
 http://file.kanjinzhai.cn/hls/jinzhaixw/playlist.m3u8
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="寿县综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%AF%BF%E5%8E%BF%E7%BB%BC%E5%90%88.png",寿县综合
+https://wyflv.ahwanyun.cn/shouxian/0708.m3u8?auth_key=6001783561970-0-0-3bc84305fef9ef64f315cbfb4dbab88a
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="霍山综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%9C%8D%E5%B1%B1%E7%BB%BC%E5%90%88.png",霍山综合
+https://wyflv.ahwanyun.cn/applivehuoshan/06164.m3u8?auth_key=6001781592194-0-0-78d087fcbd6d34ec5c69f81fa2734d54
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="肥东新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%82%A5%E4%B8%9C%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",肥东新闻综合
+https://wyflv.ahwanyun.cn/zonghe/fd0616.m3u8?auth_key=6001781590467-0-0-ccf593fb379a44682d1305d289659ccb
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="岳西综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B2%B3%E8%A5%BF%E7%BB%BC%E5%90%88.png",岳西综合
+https://wyflv.ahwanyun.cn/appliveyuxei/06166.m3u8?auth_key=6001781596514-0-0-bf7c602f8b6b594b332447b0e3369fbc
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="怀远综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%80%80%E8%BF%9C%E7%BB%BC%E5%90%88.png",怀远综合
+https://wyflv.ahwanyun.cn/huaiyuanzonghe/061678.m3u8?auth_key=1781588049-0-0-e726aac95efa1c7dc8b90a0e7c6ef25c
 #EXTINF:-1 group-title="🇨🇳江西频道" tvg-name="新余新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%96%B0%E4%BD%99%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",新余新闻综合
 http://175.178.86.156:8001/hls/w_MGyzT4AuoD4I3TRAoQxjGRQwg74r0M/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳江西频道" tvg-name="新余公共频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%96%B0%E4%BD%99%E5%85%AC%E5%85%B1%E9%A2%91%E9%81%93.png",新余公共频道
