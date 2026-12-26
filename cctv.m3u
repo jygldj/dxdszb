@@ -147,14 +147,6 @@ http://120.198.86.186:9901/tsfile/live/1019_1.m3u8?key=txiptv&playlive=1&authid=
 http://218.13.138.139:59901/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="广东经济科教" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B9%BF%E4%B8%9C%E7%BB%8F%E6%B5%8E%E7%A7%91%E6%95%99.png",广东经济科教
 http://120.198.86.186:9901/tsfile/live/1016_1.m3u8?key=txiptv&playlive=1&authid=0
-#EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="广州综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B9%BF%E5%B7%9E%E7%BB%BC%E5%90%88.png",广州综合
-http://38.75.136.137:82/live2/gdgztv.m3u8?id=gdgzzh&usign=St-G4jKwcPTGDUhxDP3w9Q
-#EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="广州新闻" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B9%BF%E5%B7%9E%E6%96%B0%E9%97%BB.png",广州新闻
-http://38.75.136.137:82/live2/gdgztv.m3u8?id=gdgzxw&usign=St-G4jKwcPTGDUhxDP3w9Q
-#EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="深圳少儿" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%B7%B1%E5%9C%B3%E5%B0%91%E5%84%BF.png",深圳少儿
-http://121.199.48.54/live1/jsbv1.m3u8?id=gdszyd&usign=St-G4jKwcPTGDUhxDP3w9Q
-#EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="深圳移动电视" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%B7%B1%E5%9C%B3%E7%A7%BB%E5%8A%A8%E7%94%B5%E8%A7%86.png",深圳移动电视
-http://121.199.48.54/live1/jsbv2b.m3u8?id=gdszyd&usign=St-G4jKwcPTGDUhxDP3w9Q
 #EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="嘉佳卡通" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A.png",嘉佳卡通
 http://120.198.86.186:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0
 #EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="东莞新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%B8%9C%E8%8E%9E%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",东莞新闻综合
@@ -163,8 +155,6 @@ https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8
 https://live.sgmsw.cn/hls/lhx1FUeZg/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="清远新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%B8%85%E8%BF%9C%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",清远新闻综合
 https://vlivestream.qyrb.cn/qyLiveSlow/74.m3u8
-#EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="汕头经济生活" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%B1%95%E5%A4%B4%E7%BB%8F%E6%B5%8E%E7%94%9F%E6%B4%BB.png",汕头经济生活
-http://121.199.48.54/live1/gdsttv.m3u8?id=gdsttv2&usign=St-G4jKwcPTGDUhxDP3w9Q
 #EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="汕尾综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%B1%95%E5%B0%BE%E7%BB%BC%E5%90%88.png",汕尾综合
 https://iswtv.swrtv.com/live/xwzhpd.m3u8
 #EXTINF:-1 group-title="🇨🇳广东频道" tvg-name="中山综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%B8%AD%E5%B1%B1%E7%BB%BC%E5%90%88.png",中山综合
@@ -345,18 +335,10 @@ http://125.93.74.27:9002/tsfile/live/1005_1.m3u8?key=txiptv&playlive=1&authid=0
 https://videoplaynew.yanqingrmzx.com/yq/ds.m3u8
 #EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="劲爆体育" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%8A%B2%E7%88%86%E4%BD%93%E8%82%B2.png",劲爆体育
 http://120.238.94.82:9901/tsfile/live/1086_1.m3u8#http://183.237.95.108:9901/tsfile/live/1074_1.m3u8?key=txiptv&amp;playlive=0&amp;authid=0
-#EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",新闻综合
-http://8.137.121.66:20241/651632657
-#EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="东方影视" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%B8%9C%E6%96%B9%E5%BD%B1%E8%A7%86.png",东方影视
-http://8.137.121.66:20241/617290047
-#EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="第一财经" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E7%AC%AC%E4%B8%80%E8%B4%A2%E7%BB%8F.png",第一财经
-http://8.137.121.66:20241/608780988
 #EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="点掌财经" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E7%82%B9%E6%8E%8C%E8%B4%A2%E7%BB%8F.png",点掌财经
 http://volcanopull.aniu.tv/live/aniu2/index.m3u8
 #EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="东方购物" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%B8%9C%E6%96%B9%E8%B4%AD%E7%89%A9.png",东方购物
 http://ocj2.kksmg.com/ocj1/ocj1.m3u8
-#EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="嘉定电视台" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%98%89%E5%AE%9A%E7%94%B5%E8%A7%86%E5%8F%B0.png",嘉定电视台
-http://5730.liveplay.myqcloud.com/live/jcmcTV.m3u8
 #EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="崇明电视台" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B4%87%E6%98%8E%E7%94%B5%E8%A7%86%E5%8F%B0.png",崇明电视台
 https://p2txnj.njyqkj0ksyz.cc/slowlive/618839028840202594/live.m3u8?zbid=279676481&tpid=158969617
 #EXTINF:-1 group-title="🇨🇳上海频道" tvg-name="金山电视台" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%87%91%E5%B1%B1%E7%94%B5%E8%A7%86%E5%8F%B0.png",金山电视台
@@ -401,6 +383,16 @@ https://live.rong-lixin.com/hls/lixinxw/playlist.m3u8
 http://60.171.171.101:8278/rtmp_export/video22.m3u8
 #EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="金寨综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%87%91%E5%AF%A8%E7%BB%BC%E5%90%88.png",金寨综合
 http://file.kanjinzhai.cn/hls/jinzhaixw/playlist.m3u8
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="寿县综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%AF%BF%E5%8E%BF%E7%BB%BC%E5%90%88.png",寿县综合
+https://wyflv.ahwanyun.cn/shouxian/0708.m3u8?auth_key=6001783561970-0-0-3bc84305fef9ef64f315cbfb4dbab88a
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="霍山综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%9C%8D%E5%B1%B1%E7%BB%BC%E5%90%88.png",霍山综合
+https://wyflv.ahwanyun.cn/applivehuoshan/06164.m3u8?auth_key=6001781592194-0-0-78d087fcbd6d34ec5c69f81fa2734d54
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="肥东新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%82%A5%E4%B8%9C%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",肥东新闻综合
+https://wyflv.ahwanyun.cn/zonghe/fd0616.m3u8?auth_key=6001781590467-0-0-ccf593fb379a44682d1305d289659ccb
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="岳西综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B2%B3%E8%A5%BF%E7%BB%BC%E5%90%88.png",岳西综合
+https://wyflv.ahwanyun.cn/appliveyuxei/06166.m3u8?auth_key=6001781596514-0-0-bf7c602f8b6b594b332447b0e3369fbc
+#EXTINF:-1 group-title="🇨🇳安徽频道" tvg-name="怀远综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%80%80%E8%BF%9C%E7%BB%BC%E5%90%88.png",怀远综合
+https://wyflv.ahwanyun.cn/huaiyuanzonghe/061678.m3u8?auth_key=1781588049-0-0-e726aac95efa1c7dc8b90a0e7c6ef25c
 #EXTINF:-1 group-title="🇨🇳江西频道" tvg-name="新余新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%96%B0%E4%BD%99%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",新余新闻综合
 http://175.178.86.156:8001/hls/w_MGyzT4AuoD4I3TRAoQxjGRQwg74r0M/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳江西频道" tvg-name="新余公共频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%96%B0%E4%BD%99%E5%85%AC%E5%85%B1%E9%A2%91%E9%81%93.png",新余公共频道
@@ -493,8 +485,6 @@ https://yypull.cbg.cn/applive/hechuantv1/playlist.m3u8
 https://yypull.cbg.cn/applive/youytv01/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳重庆频道" tvg-name="开州综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%BC%80%E5%B7%9E%E7%BB%BC%E5%90%88.png",开州综合
 https://yypull.cbg.cn/applive/kzpd02/playlist.m3u8
-#EXTINF:-1 group-title="🇨🇳重庆频道" tvg-name="大足综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%A4%A7%E8%B6%B3%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",大足综合频道
-https://yypull.cbg.cn/applive/dazulive01/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳重庆频道" tvg-name="江津新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%B1%9F%E6%B4%A5%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",江津新闻综合
 http://222.179.155.21:1935/ch1.m3u8
 #EXTINF:-1 group-title="🇨🇳重庆频道" tvg-name="忠县综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%BF%A0%E5%8E%BF%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",忠县综合频道
@@ -555,16 +545,12 @@ https://play.dameijunlian.cn/live/10004131.m3u8?auth_key=1783733887-0-0-a1440d34
 http://miku-hls.xzcmw.net/jdh-live-miku/112703-374.m3u8
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="大竹新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%A4%A7%E7%AB%B9%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",大竹新闻综合
 https://lmt.dazhutv.cn/live1/live1.m3u8
-#EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="宣汉综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%AE%A3%E6%B1%89%E7%BB%BC%E5%90%88.png",宣汉综合
-http://livexuanhan.chinamcache.com/live/push1.m3u8
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="什邡新闻频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%BB%80%E9%82%A1%E6%96%B0%E9%97%BB%E9%A2%91%E9%81%93.png",什邡新闻频道
 https://live.sfcmc.cn:85/live/zhpd.m3u8
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="中江综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%B8%AD%E6%B1%9F%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",中江综合频道
 https://bl.zjtvrm.cn/live/zjrmzxzb.m3u8?timestamp=20250617174454&encrypt=7759375eb83dccfe26811155bff1c4be
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="阆中综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%98%86%E4%B8%AD%E7%BB%BC%E5%90%88.png",阆中综合
 https://p2hs.vzan.com/slowlive/798833473879633259/live.m3u8
-#EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="仪陇新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%BB%AA%E9%99%87%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",仪陇新闻综合
-https://live.yilongnews.com/live/ylzhpd.m3u8?auth_key=1741134122-0-0-fbf8d764c05b0a2547234f0f9f64e4b6
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="营山电视台" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%90%A5%E5%B1%B1%E7%94%B5%E8%A7%86%E5%8F%B0.png",营山电视台
 https://file.ysxtv.cn/nmip-media/channellive/channel101492/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="黑水新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%BB%91%E6%B0%B4%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",黑水新闻综合
@@ -575,8 +561,6 @@ http://live.jinchuanrmt.com:90/live/zhxw.m3u8
 http://live.jinchuanrmt.com:90/live/jcxc.m3u8
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="松潘新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%9D%BE%E6%BD%98%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",松潘新闻综合
 http://live.spccmc.com:90/live/spxwzh.m3u8
-#EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="富顺综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%AF%8C%E9%A1%BA%E7%BB%BC%E5%90%88.png",富顺综合
-http://pili-live-hls.145.i2863.com/i2863-145/live_145_906964.m3u8
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="荣县综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%8D%A3%E5%8E%BF%E7%BB%BC%E5%90%88.png",荣县综合
 https://play.rongxianwang.net/ydrx/rongxianlive.m3u8?auth_key=1715846517-0-0-69728c58ca3d40f9331a8cf77d985e93
 #EXTINF:-1 group-title="🇨🇳四川频道" tvg-name="朝天综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%9C%9D%E5%A4%A9%E7%BB%BC%E5%90%88.png",朝天综合
@@ -673,8 +657,6 @@ http://live.zzyxxw.com:85/live/xwzh.m3u8
 http://live.wuzhourm.cn/xwzh/index.m3u8
 #EXTINF:-1 group-title="🇨🇳广西频道" tvg-name="梧州教育生活" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%A2%A7%E5%B7%9E%E6%95%99%E8%82%B2%E7%94%9F%E6%B4%BB.png",梧州教育生活
 http://live.wuzhourm.cn/jysh/index.m3u8
-#EXTINF:-1 group-title="🇨🇳广西频道" tvg-name="玉林新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E7%8E%89%E6%9E%97%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",玉林新闻综合
-http://51742.hlsplay.aodianyun.com/tv_radio_51742/tv_channel_3289.m3u8?auth_key=4846965841-0-0-9764667fa15da8675d9343a9d685e93b&extra_key=3G7phQNujucfjDfVZX7XtFsfMjeELWIZpjNRADdYpRWOUdAykIw7RkxbAmiF9U934MKf8LNlRPUVp9ooT4UEvKJQlaJrZuMqJnw-UvayII5G4kw7jFgAqhhjpD4DC7gyZEtynT7zMnF8xzE3J1g6soaagSkmkag_tsjqRTH1zeM
 #EXTINF:-1 group-title="🇨🇳广西频道" tvg-name="来宾综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%9D%A5%E5%AE%BE%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",来宾综合频道
 http://zb.gxlbamc.com:1935/live/lbzh.stream/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳广西频道" tvg-name="横州新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%A8%AA%E5%B7%9E%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",横州新闻综合
@@ -735,8 +717,6 @@ http://file.chayutv.com/nmip-media/channellive/channel105276/playlist.m3u8
 https://hls.quklive.com/live/play-sh-21.quklive.com/1777450703585117.m3u8?auth_key=2092810703-bca859063ba54d7e86a4f4062063ad93-0-50d562a8a9d92d1164de92cb6d54daea
 #EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="喀什二套" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%96%80%E4%BB%80%E4%BA%8C%E5%A5%97.png",喀什二套
 https://hls.quklive.com/live/play-sh-21.quklive.com/1777511615189085.m3u8?auth_key=2092871636-a39d8614688744d0b170b856b086ba80-0-33900446b83fa0b5befeb6bedbcd51a0
-#EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="巴音郭楞州综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B7%B4%E9%9F%B3%E9%83%AD%E6%A5%9E%E5%B7%9E%E7%BB%BC%E5%90%88.png",巴音郭楞州综合
-https://tvout.loulannews.com/bztv/1.m3u8?auth_key=1776679135-0-0-4ecf6a96e21b085b7c9ff97e7f07f9d1
 #EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="巴音郭楞州蒙语" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B7%B4%E9%9F%B3%E9%83%AD%E6%A5%9E%E5%B7%9E%E8%92%99%E8%AF%AD.png",巴音郭楞州蒙语
 https://tvout.loulannews.com/bztv/2.m3u8?auth_key=1776679180-0-0-dd777b72a7ed5965e073fb59db4d40fb
 #EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="巴音郭楞州维吾尔语" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B7%B4%E9%9F%B3%E9%83%AD%E6%A5%9E%E5%B7%9E%E7%BB%B4%E5%90%BE%E5%B0%94%E8%AF%AD.png",巴音郭楞州维吾尔语
@@ -761,10 +741,6 @@ https://liveout.btzx.com.cn/ybtkau/078syl.m3u8
 http://124.88.144.73:1935/live/xwzh/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="兵团九师白杨电视台" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%85%B5%E5%9B%A2%E4%B9%9D%E5%B8%88%E7%99%BD%E6%9D%A8%E7%94%B5%E8%A7%86%E5%8F%B0.png",兵团九师白杨电视台
 https://liveout.btzx.com.cn/3pyc0h/dbfvwu.m3u8
-#EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="兵团十三师新星综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%85%B5%E5%9B%A2%E5%8D%81%E4%B8%89%E5%B8%88%E6%96%B0%E6%98%9F%E7%BB%BC%E5%90%88.png",兵团十三师新星综合
-http://test5.btzx.com.cn/live/13TV.stream/playlist.m3u8
-#EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="奎屯哈萨克语" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%A5%8E%E5%B1%AF%E5%93%88%E8%90%A8%E5%85%8B%E8%AF%AD.png",奎屯哈萨克语
-http://218.84.12.186:8002/hls/main/playlist.m3u8
 #EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="呼图壁一套" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%91%BC%E5%9B%BE%E5%A3%81%E4%B8%80%E5%A5%97.png",呼图壁一套
 http://222.80.186.118:8088/live/video.m3u8
 #EXTINF:-1 group-title="🇨🇳新疆频道" tvg-name="奇台综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%A5%87%E5%8F%B0%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",奇台综合频道
@@ -797,16 +773,8 @@ http://zhibo.czmarathon.net/cdd/TVLive.m3u8?auth_key=1724143889-0-0-929d4ecd8b77
 https://f3jok3az.live.sxmty.com/live/hls/ebaa2bf2e7f94dc79d4e642ac76d2415/0d97361a940348729fbd0ee3f4eb9e47.m3u8
 #EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="古交综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%8F%A4%E4%BA%A4%E7%BB%BC%E5%90%88.png",古交综合
 http://pili-live-hls.189.i2863.com/i2863-189/live_189_170656.m3u8
-#EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="阳曲综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%98%B3%E6%9B%B2%E7%BB%BC%E5%90%88.png",阳曲综合
-https://83awgyp5.live.sxmty.com/live/hls/6f6f4b36f9bd42628b718b595ba507ed/724b7e8907a8414d873eb2a2f69bfa18.m3u8
-#EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="怀仁综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%80%80%E4%BB%81%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",怀仁综合频道
-http://1yp7hc5p.live.sxmty.com/live/hls/bff8529922344209985b6e49baa9555a/efa2543628fc4a7ea93d3d6c975f77dc.m3u8
 #EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="平鲁综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B9%B3%E9%B2%81%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",平鲁综合频道
 http://player4.juyun.tv/tv/167019161.m3u8
-#EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="平遥新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B9%B3%E9%81%A5%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",平遥新闻综合
-https://tntgjhjb.live.sxmty.com/live/hls/3a4585ac11ec4e1bb07b419101b370c3/baf63e2b313440c2a25d7859f9b73b05-1.m3u8
-#EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="安泽综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%AE%89%E6%B3%BD%E7%BB%BC%E5%90%88.png",安泽综合
-https://qnwjgp6u.live.sxmty.com/live/hls/dbc13d75496d4203ae47dbefbc4ecec2/f6f863a0944346819c63bb413b5bd35c.m3u8
 #EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="古县综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%8F%A4%E5%8E%BF%E7%BB%BC%E5%90%88.png",古县综合
 https://l2fpdktp.live.sxmty.com/live/hls/e4c3b363cc4549788e2d983f403e07db/d99ce1eb686e41b9afc888110bd95aa7.m3u8
 #EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="太谷新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%A4%AA%E8%B0%B7%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",太谷新闻综合
@@ -817,8 +785,6 @@ http://60.222.246.220:19433/hls1.m3u8
 https://www.wxhcgbds.com:8081/channelTv/WXTV_1.flv
 #EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="垣曲综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%9E%A3%E6%9B%B2%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",垣曲综合频道
 https://media.yqrmt.com/hls/hd-live.m3u8
-#EXTINF:-1 group-title="🇨🇳山西频道" tvg-name="左云电视台" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B7%A6%E4%BA%91%E7%94%B5%E8%A7%86%E5%8F%B0.png",左云电视台
-https://wu31afbh.live.sxmty.com/live/hls/c5a0ebd3e73b4c4cbc91ea3b9abf1f54/51859030f2384070bf5bedce43126f6b-1.m3u8
 #EXTINF:-1 group-title="🇨🇳陕西频道" tvg-name="西安新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%A5%BF%E5%AE%89%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",西安新闻综合
 https://xatv-yt.xiancity.cn/live/1/index.m3u8
 #EXTINF:-1 group-title="🇨🇳陕西频道" tvg-name="西安都市频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%A5%BF%E5%AE%89%E9%83%BD%E5%B8%82%E9%A2%91%E9%81%93.png",西安都市频道
@@ -1021,28 +987,16 @@ https://idclive.hljtv.com:4430/live/dushi_hd.m3u8
 https://idclive.hljtv.com:4430/live/hljse_hd.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="哈尔滨新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%93%88%E5%B0%94%E6%BB%A8%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",哈尔滨新闻综合
 https://rmplive.hljtv.com/live/haerbin.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="哈尔滨影视" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%93%88%E5%B0%94%E6%BB%A8%E5%BD%B1%E8%A7%86.png",哈尔滨影视
-http://stream.hrbtv.net/yspd/sd/live.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="哈尔滨生活" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%93%88%E5%B0%94%E6%BB%A8%E7%94%9F%E6%B4%BB.png",哈尔滨生活
-http://stream.hrbtv.net/shpd/sd/live.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="大庆新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%A4%A7%E5%BA%86%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",大庆新闻综合
 https://masterpull.hljtv.com/live/4WdrZLCq.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="绥化综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E7%BB%A5%E5%8C%96%E7%BB%BC%E5%90%88.png",绥化综合
-https://liveplaysr.dbw.cn/lsdream/amzPoBP/1000/live.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="伊春新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%BC%8A%E6%98%A5%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",伊春新闻综合
 https://rmplive.hljtv.com/live/yichun.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="鹤岗新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%B9%A4%E5%B2%97%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",鹤岗新闻综合
 https://rmplive.hljtv.com/live/hegang.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="佳木斯新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%BD%B3%E6%9C%A8%E6%96%AF%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",佳木斯新闻综合
 https://rmplive.hljtv.com/live/jiamusi.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="黑河新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%BB%91%E6%B2%B3%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",黑河新闻综合
-https://liveplaysr.dbw.cn/lsdream/86qwqcs/1024/live.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="大兴安岭新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%A4%A7%E5%85%B4%E5%AE%89%E5%B2%AD%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",大兴安岭新闻综合
-https://rmplive.hljtv.com/live/daxinganling.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="肇源综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%82%87%E6%BA%90%E7%BB%BC%E5%90%88.png",肇源综合
 https://masterpull.hljtv.com/live/XkQg7QSI.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="桦川新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%A1%A6%E5%B7%9D%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",桦川新闻综合
-https://masterpull.hljtv.com/live/NYQcW0fS.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="桦南综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%A1%A6%E5%8D%97%E7%BB%BC%E5%90%88.png",桦南综合
 https://rmplive.hljtv.com/live/huanan.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="汤原综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%B1%A4%E5%8E%9F%E7%BB%BC%E5%90%88.png",汤原综合
@@ -1053,10 +1007,6 @@ https://rmplive.hljtv.com/live/anda.m3u8
 https://rmplive.hljtv.com/live/qingan.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="青冈综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%9D%92%E5%86%88%E7%BB%BC%E5%90%88.png",青冈综合
 https://rmplive.hljtv.com/live/qinggang.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="望奎综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%9C%9B%E5%A5%8E%E7%BB%BC%E5%90%88.png",望奎综合
-https://rmplive.hljtv.com/live/wangkui.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="肇东综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E8%82%87%E4%B8%9C%E7%BB%BC%E5%90%88.png",肇东综合
-https://rmplive.hljtv.com/live/zhaodong.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="巴彦电视台" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B7%B4%E5%BD%A6%E7%94%B5%E8%A7%86%E5%8F%B0.png",巴彦电视台
 https://rmplive.hljtv.com/live/bayan.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="方正综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%96%B9%E6%AD%A3%E7%BB%BC%E5%90%88.png",方正综合
@@ -1085,8 +1035,6 @@ https://rmplive.hljtv.com/live/hailin.m3u8
 https://rmplive.hljtv.com/live/linkou.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="绥芬河综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E7%BB%A5%E8%8A%AC%E6%B2%B3%E7%BB%BC%E5%90%88.png",绥芬河综合
 https://rmplive.hljtv.com/live/suifenhe.m3u8
-#EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="嘉荫综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%98%89%E8%8D%AB%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",嘉荫综合频道
-https://masterpull.hljtv.com/live/k5IX9frJ.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="铁力综合频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%93%81%E5%8A%9B%E7%BB%BC%E5%90%88%E9%A2%91%E9%81%93.png",铁力综合频道
 https://rmplive.hljtv.com/live/tieli.m3u8
 #EXTINF:-1 group-title="🇨🇳黑龙江频道" tvg-name="拜泉综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E6%8B%9C%E6%B3%89%E7%BB%BC%E5%90%88.png",拜泉综合
@@ -1125,8 +1073,6 @@ http://play1-qk.nmtv.cn/live/1769652200508020.m3u8
 http://play1-qk.nmtv.cn/live/1769652168071023.m3u8
 #EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="内蒙古少儿频道" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%86%85%E8%92%99%E5%8F%A4%E5%B0%91%E5%84%BF%E9%A2%91%E9%81%93.png",内蒙古少儿频道
 http://play1-qk.nmtv.cn/live/1769652083789030.m3u8
-#EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="呼和浩特新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%91%BC%E5%92%8C%E6%B5%A9%E7%89%B9%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",呼和浩特新闻综合
-http://play1-qk.nmtv.cn/live/1735545967595013.m3u8
 #EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="呼和浩特影视娱乐" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%91%BC%E5%92%8C%E6%B5%A9%E7%89%B9%E5%BD%B1%E8%A7%86%E5%A8%B1%E4%B9%90.png",呼和浩特影视娱乐
 https://ltech.0471tv.org.cn:8088/ysyl/yingshiyule.m3u8
 #EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="鄂尔多斯新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%84%82%E5%B0%94%E5%A4%9A%E6%96%AF%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",鄂尔多斯新闻综合
@@ -1141,8 +1087,6 @@ http://play1-qk.nmtv.cn/live/1735546886977046.m3u8
 http://play1-qk.nmtv.cn/live/1735546745882037.m3u8
 #EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="呼伦贝尔新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%91%BC%E4%BC%A6%E8%B4%9D%E5%B0%94%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",呼伦贝尔新闻综合
 http://play1-qk.nmtv.cn/live/1735546791130040.m3u8
-#EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="巴彦淖尔新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E5%B7%B4%E5%BD%A6%E6%B7%96%E5%B0%94%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",巴彦淖尔新闻综合
-http://play1-qk.nmtv.cn/live/1735546423467029.m3u8
 #EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="阿拉善新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E9%98%BF%E6%8B%89%E5%96%84%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",阿拉善新闻综合
 http://play1-qk.nmtv.cn/live/1735547046115053.m3u8
 #EXTINF:-1 group-title="🇨🇳内蒙古频道" tvg-name="乌兰察布新闻综合" tvg-logo="https://gitee.com/mytv-android/myTVlogo/raw/main/img/%E4%B9%8C%E5%85%B0%E5%AF%9F%E5%B8%83%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png",乌兰察布新闻综合
