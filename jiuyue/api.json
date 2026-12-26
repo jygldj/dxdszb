@@ -127,6 +127,17 @@
       "playerType": 2
     },
     {
+      "key": "py_华数",
+      "name": "📱华数ᵖʸ｜APP",
+      "type": 3,
+      "api": "./py/华数.py",
+      "searchable": 1,
+      "changeable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "playerType": 2
+    },
+    {
       "key": "热播影视",
       "name": "🌞热播｜蓝光秒播",
       "type": 3,
@@ -150,6 +161,24 @@
       "playerType": 2
     },
     {
+      "key": "天鹅",
+      "name": "天鹅 | APP",
+      "type": 3,
+      "api": "csp_AppTe",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "看么",
+      "name": "看么 • APP",
+      "type": 3,
+      "api": "csp_KanJuMe",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
       "key": "py_瓜子影视",
       "name": "🍉瓜子ᵖʸ｜APP",
       "type": 3,
@@ -159,6 +188,15 @@
       "quickSearch": 1,
       "filterable": 1,
       "playerType": 2
+    },
+    {
+      "key": "移动",
+      "name": "移动 • 4K",
+      "type": 3,
+      "api": "csp_Yidong4K",
+      "searchable": 1,
+      "quickSearch": 1,
+      "timeout": 60
     },
     {
       "key": "瓜子影视",
@@ -266,17 +304,6 @@
       "ext": "rfOIzPkSUkANv6AT2prC8en3+Trbx4jq3i8iepe3AAlFJlcJ8nEyo7U0Zv5Ly99uvDeRbsAQwngm4DhwCew4GZ2NpO2FWja5GbiLw/2+VyOxmwVkfRMWv4r7F0yFFcgHZdBu8XhZS17qCOz4hFXmThTNJJ6r6izqIDiy35MRVt1r5SFVFYMtnUTQrp+ZBiYW36CCI5fykR7RtA1QQQjazGJoVUFvZT57WbmPsbmEq4PL3sG/d+4AaXHujcfaLgOj2edXRYrRLyZgRDXu5rPlrch5yOPchlAyQA15/MbFhVwQeGBiKp/Ol0PSYQ0L1LYiplgqx0aqcFWB3SSrfadD1ta+PdJhQi6Ns55eNKyCrQIerEX3CWe/XK76nWvQ56ODrocvbicwZNeFBEManAuunz1sNQ2DrzHETbmz4uIhIKURTSi2DzPpheVx1xMUpM0KdwYvDStMdYpN338GiDAa0ljQjoKl4a1pZL7G+94WHpgTaMYHOYBZQWdjR4LFZ8IbYaWLmbViXGQ0Q1467upx9DPMuiXhyvxJcKCd25sXD7kQb7RxdFMuy0DUzXHYRuD9"
     },
     {
-      "key": "py_华数",
-      "name": "📱华数ᵖʸ｜APP",
-      "type": 3,
-      "api": "./py/华数.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
       "key": "花生",
       "name": "🥜花生┃不卡",
       "type": 3,
@@ -371,17 +398,6 @@
       "name": "📱独播ᵖʸ｜APP",
       "type": 3,
       "api": "./py/独播库.py",
-      "searchable": 1,
-      "changeable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "playerType": 2
-    },
-    {
-      "key": "py_饭搭子",
-      "name": "🍚饭搭子ᵖʸ｜秒播",
-      "type": 3,
-      "api": "./py/饭搭子影视.py",
       "searchable": 1,
       "changeable": 1,
       "quickSearch": 1,
@@ -652,15 +668,6 @@
       "name": "🐍韩小圈",
       "type": 3,
       "api": "./py/韩小圈.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0
-    },
-    {
-      "key": "一起影视",
-      "name": "一起 • APP",
-      "type": 3,
-      "api": "csp_AppYQK",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
@@ -978,6 +985,14 @@
       "name": "就看电视",
       "type": 1,
       "url": "https://www.9kds.com/tool/txt/files/yiwu369/ku9.txt",
+      "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "playerType": 2,
+      "timeout": 10
+    },
+    {
+      "name": "wangziduoqing",
+      "type": 1,
+      "url": "http://wangziduoqing.cn/yuan/zb.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
       "playerType": 2,
       "timeout": 10

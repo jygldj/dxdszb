@@ -70,8 +70,10 @@ SHANGYAN = {
 # ---------- 央视频道：标准名 / 排序 ----------
 CCTV_ORDER = [
     # (归一化 key, 显示名, EPG tvg-id, 台标文件名)
-    # tvg-id 对齐 https://dx-epg.pages.dev/epg.gz 里的 <channel id="...">，
+    # tvg-id / tvg-name 均对齐 https://dx-epg.pages.dev/epg.gz 里的 <channel id="...">，
     # 与 EPG 一致才有节目单（该 EPG 用大写不带横线：CCTV1 / CCTV5+ / CCTV4K）。
+    # myTV 忽略 tvg-id，只按 tvg-name 匹配 EPG 首个 <display-name>；酷9/OK影视也优先认 tvg-name，
+    # 因此 tvg-name 用 channel id，逗号后 disp 保留中文显示名。
     ('cctv1', 'CCTV-1 综合', 'CCTV1', 'CCTV1'),
     ('cctv2', 'CCTV-2 财经', 'CCTV2', 'CCTV2'),
     ('cctv3', 'CCTV-3 综艺', 'CCTV3', 'CCTV3'),
@@ -305,7 +307,7 @@ def build(max_lines, min_channels, out_path):
         logo = LOGO_BASE + logoname + '.png'
         for url, opt in buckets[key]:
             lines.append('#EXTINF:-1 group-title="%s" tvg-id="%s" tvg-name="%s" tvg-logo="%s",%s'
-                         % (group, tvg_id, disp, logo, disp))
+                         % (group, tvg_id, tvg_id, logo, disp))
             for o in opt:
                 if o.startswith('#EXTVLCOPT') and 'user-agent' in o.lower():
                     lines.append(o)
