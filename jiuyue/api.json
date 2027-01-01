@@ -952,6 +952,7 @@
       "type": 1,
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -960,6 +961,7 @@
       "type": 1,
       "url": "http://www.52top.com.cn:678/downloads/migu.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+       "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -976,6 +978,7 @@
       "type": 1,
       "url": "https://wget.la/https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -984,6 +987,7 @@
       "type": 1,
       "url": "https://ghproxy.icu/github.com/fafa002/yf2025/blob/main/yiyifafa.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -992,6 +996,7 @@
       "type": 1,
       "url": "https://www.9kds.com/tool/txt/files/yiwu369/ku9.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -1000,6 +1005,7 @@
       "type": 1,
       "url": "http://wangziduoqing.cn/yuan/zb.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
