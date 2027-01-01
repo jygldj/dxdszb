@@ -13,6 +13,7 @@
 | `dxds.txt` | https://dxdszb.pages.dev/dxds.txt | 「日后」聚合直播源（txt，`#genre#` 分组） | 人工维护，UTF-8 无 BOM / CRLF |
 | `radio.m3u` | https://dxdszb.pages.dev/radio.m3u | 广播电台直播列表（EPG 指向 `radio.gz`） | 人工维护 |
 | `jiuyue/api.json` | https://dxdszb.pages.dev/jiuyue/api.json | TVBox 九月接口（点播 + 直播，含 `py/` `js/` `jar/`） | 人工维护，改后 push 生效 |
+| `logo/` | https://dxdszb.pages.dev/logo/ | 自建台标 PNG（237 张 / 8.6 MB） | 镜像自 `mytv-android/myTVlogo`，人工维护 |
 
 配套 EPG：`https://dx-epg.pages.dev/epg.gz`（m3u 头 `x-tvg-url`）／`epg.xml.gz`（备用）／`radio.gz`（广播）。
 
@@ -113,10 +114,12 @@ python3 .github/scripts/build_cctv_kulao.py --out cctv.m3u
   m3u 播放器认 `#EXTM3U` 头的 `x-tvg-url="https://dx-epg.pages.dev/epg.gz"`；
   `jiuyue/api.json` 的 `lives` 条目 `epg` 指向 `https://dx-epg.pages.dev/epg/{date}/{name}.json`；
   广播走 `radio.gz`（约 8KB，2G 盒子友好）。
-- **台标**：`live.m3u` 与 `cctv.m3u` 都用 gitee `myTVlogo` 裸名库
-  `https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png`。
-  （2026-12-18 起 `cctv.m3u` 也从源给的 `epg.112114.xyz` 换过来——该域名整台不可达，TCP 80/443 超时；
-  `cctv.m3u` 里约 56.9% 的台名可在库里命中：央视/卫视全有，区县台缺，播放器显示空。）
+- **台标**：`live.m3u` 与 `cctv.m3u` 统一走自建镜像
+  `https://dxdszb.pages.dev/logo/{name}.png`（图片存本仓库 `logo/`，由 Cloudflare Pages 分发，共 237 张 / 8.6 MB）。
+  （2026-12-18 弃用源给的 `epg.112114.xyz`——整台不可达；2027-01-01 弃用 gitee `myTVlogo`
+  裸名库——全量 403 WAF `Access denied`，且 `raw.githubusercontent.com` 国内盒子常不可达，
+  故从 `mytv-android/myTVlogo` 镜像所需台标自有化托管。央视/卫视全有；`cctv.m3u` 里约 42% 的
+  区县台无对应台标，生成脚本会自动省略其 `tvg-logo`，播放器显示默认占位。）
 
 ## 与 APK / TVBox 的关系
 
@@ -128,7 +131,7 @@ python3 .github/scripts/build_cctv_kulao.py --out cctv.m3u
 
 ## 分发边界（重要，勿改坏）
 
-Cloudflare 只托管 **m3u / txt / json 文本**，**视频字节不经过 Cloudflare**：
+Cloudflare 只托管 **m3u / txt / json 文本与 png 台标**，**视频字节不经过 Cloudflare**：
 播放器从 m3u 读到直链后自行直连源站 CDN。
 
 **任何 Worker 都不得 fetch + 转发视频字节**：一是带宽不够（Cloudflare 边缘实测约 4 Mbps，

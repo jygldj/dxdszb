@@ -415,6 +415,12 @@
       "filterable": 1,
       "playerType": 2
     },
+       {
+            "key": "咕噜1080p.py",
+            "name": "py咕噜1080",
+            "type": 3,
+            "api": "./py/咕噜1080p.py"
+        },
     {
       "key": "咕噜",
       "name": "咕噜 • APP",

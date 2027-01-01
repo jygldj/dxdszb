@@ -22,6 +22,7 @@ tvg-id 对齐 dx-epg（https://dx-epg.pages.dev/epg.gz 的 <channel id="...">）
 """
 import argparse
 import gzip
+import os
 import re
 import sys
 import time
@@ -32,11 +33,13 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
 SOURCE_URL = 'https://iptv.445569.xyz/live.m3u'
 EPG_URL = 'https://dx-epg.pages.dev/epg.gz'
-# 台标基址：与 live.m3u 同款（gitee myTVlogo 裸名库）。
-# 2026-12-18 起因 裤佬源自带的 epg.112114.xyz 台标域名整台不可达（TCP 80/443 超时），
-# 全量改用 mytvlogo：文件名为 <台名>.png（源里 tvg-logo 的文件名与台名一致），
-# 命中约 56.9%（央视/卫视全有，未命中的多为区县台，播放器显示空）。
-LOGO_BASE = 'https://gitee.com/mytv-android/myTVlogo/raw/main/img/'
+# 台标基址：与 live.m3u 同款（自建 myTVlogo 镜像，本仓库 logo/ 由 Cloudflare Pages 分发）。
+# 2026-12-18 起因 裤佬源自带的 epg.112114.xyz 台标域名整台不可达（TCP 80/443 超时）；
+# 2027-01-01 gitee myTVlogo 裸名库全量 403（WAF Access denied），raw.githubusercontent.com
+# 国内盒子常不可达 → 台标镜像到本仓库 logo/，文件名 <台名>.png，本地无图则不写 tvg-logo。
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LOGO_DIR = os.path.join(REPO_ROOT, 'logo')
+LOGO_BASE = 'https://dxdszb.pages.dev/logo/'
 
 # 频道名 → EPG id 的别名（EPG 里没有同名 id 的这些，手工对上）
 EPG_ALIAS = {
@@ -171,8 +174,9 @@ def build(out_path, min_entries):
         if k in seen:
             continue
         seen.add(k)
-        # 台标统一换 mytvlogo（不走源里已失效的 epg.112114.xyz）
-        newlogo = LOGO_BASE + urllib.parse.quote(name) + '.png'
+        # 台标统一走自建镜像（不走源里已失效的 epg.112114.xyz / gitee 403）
+        logo_file = name + '.png'
+        newlogo = LOGO_BASE + urllib.parse.quote(logo_file) if os.path.isfile(os.path.join(LOGO_DIR, logo_file)) else ''
         rows.append((g, name, newlogo, url))
 
     groups = []

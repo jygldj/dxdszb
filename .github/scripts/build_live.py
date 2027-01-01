@@ -18,15 +18,22 @@
   python3 .github/scripts/build_live.py --max-lines 3 --out live.m3u
 """
 import argparse
+import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
 EPG_URL = 'https://dx-epg.pages.dev/epg.gz'
-LOGO_BASE = 'https://gitee.com/mytv-android/myTVlogo/raw/main/img/'
+# 台标自建镜像（从 myTVlogo 镜像到本仓库 logo/，由 Cloudflare Pages 分发）：
+# 2027-01-01 gitee.com/mytv-android/myTVlogo/raw/main/img/ 全量返回 403（WAF Access denied），
+# raw.githubusercontent.com 国内盒子常不可达，故自有化托管，不再依赖第三方图床。
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LOGO_DIR = os.path.join(REPO_ROOT, 'logo')
+LOGO_BASE = 'https://dxdszb.pages.dev/logo/'
 
 # ---------- 上游 ----------
 SOURCES = [
@@ -79,7 +86,7 @@ CCTV_ORDER = [
     ('cctv3', 'CCTV-3 综艺', 'CCTV3', 'CCTV3'),
     ('cctv4', 'CCTV-4 中文国际', 'CCTV4', 'CCTV4'),
     ('cctv5', 'CCTV-5 体育', 'CCTV5', 'CCTV5'),
-    ('cctv5+', 'CCTV-5+ 体育赛事', 'CCTV5+', 'CCTV5PLUS'),
+    ('cctv5+', 'CCTV-5+ 体育赛事', 'CCTV5+', 'CCTV5+'),
     ('cctv6', 'CCTV-6 电影', 'CCTV6', 'CCTV6'),
     ('cctv7', 'CCTV-7 国防军事', 'CCTV7', 'CCTV7'),
     ('cctv8', 'CCTV-8 电视剧', 'CCTV8', 'CCTV8'),
@@ -304,10 +311,12 @@ def build(max_lines, min_channels, out_path):
             disp = tvg_id = key
             logoname = key
             group = '卫视频道'
-        logo = LOGO_BASE + logoname + '.png'
+        logo_file = logoname + '.png'
+        logo = LOGO_BASE + urllib.parse.quote(logo_file) if os.path.isfile(os.path.join(LOGO_DIR, logo_file)) else ''
         for url, opt in buckets[key]:
-            lines.append('#EXTINF:-1 group-title="%s" tvg-id="%s" tvg-name="%s" tvg-logo="%s",%s'
-                         % (group, tvg_id, tvg_id, logo, disp))
+            logo_attr = (' tvg-logo="%s"' % logo) if logo else ''
+            lines.append('#EXTINF:-1 group-title="%s" tvg-id="%s" tvg-name="%s"%s,%s'
+                         % (group, tvg_id, tvg_id, logo_attr, disp))
             for o in opt:
                 if o.startswith('#EXTVLCOPT') and 'user-agent' in o.lower():
                     lines.append(o)
