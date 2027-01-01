@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""裤佬直播源 → cctv.m3u（央卫 + 各省 + ITV移动）
+"""裤佬直播源 → kulao.m3u（央卫 + 各省 + ITV移动）
 
-上游：https://iptv.445569.xyz/live.m3u（地址取自仓库 资料夹/裤佬.txt）
+上游：https://gh-proxy.org/https://raw.githubusercontent.com/mhmdxahmd/mafly/refs/heads/main/MAfly1/mafly.m3u
+（旧上游 https://iptv.445569.xyz/live.m3u 于 2027-01-01 失效，改用其 GitHub 仓库 mhmdxahmd/mafly）
 只保留三类分组（group-title 沿用源原文，含 emoji —— 按要求原样输出）：
 
   · 🇨🇳央卫视频道          （央视 17 + 卫视 + 部分北京台/少儿台，约 66 条）
-  · 🇨🇳各省频道            （🇨🇳四川频道 / 🇨🇳黑龙江频道 … 共 31 组，约 511 条）
-  · 🍟ITV[移动]           （约 265 条）
+  · 🇨🇳各省频道            （🇨🇳四川频道 / 🇨🇳黑龙江频道 … 共 31 组）
+  · ITV[移动]             （兼容 🍟ITV[移动] 与 ✴️ITV直播[移动]，约 265 条）
 
 其余分组一律剔除：香港/港澳台/虎牙/斗鱼/抖音/Twitch/YY/TikTok/酷狗、
 🍟NewTV[移动]、🍟内网[移动]、🍟BestTV[移动]、🍟咪视界[*]（其它“移动”组）、
@@ -18,7 +19,7 @@ tvg-id 对齐 dx-epg（https://dx-epg.pages.dev/epg.gz 的 <channel id="...">）
   CGTN阿语→CGTN阿拉伯语 …）。地市县级台 EPG 没有，就不写 tvg-id。
 
 用法：
-  python3 .github/scripts/build_cctv_kulao.py --out cctv.m3u
+  python3 .github/scripts/build_cctv_kulao.py --out kulao.m3u
 """
 import argparse
 import gzip
@@ -31,7 +32,10 @@ import urllib.request
 
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
-SOURCE_URL = 'https://iptv.445569.xyz/live.m3u'
+SOURCE_URL = ('https://gh-proxy.org/https://raw.githubusercontent.com/'
+              'mhmdxahmd/mafly/refs/heads/main/MAfly1/mafly.m3u')
+SOURCE_FALLBACK = ('https://raw.githubusercontent.com/mhmdxahmd/mafly/'
+                   'refs/heads/main/MAfly1/mafly.m3u')
 EPG_URL = 'https://dx-epg.pages.dev/epg.gz'
 # 台标基址：与 live.m3u 同款（自建 myTVlogo 镜像，本仓库 logo/ 由 Cloudflare Pages 分发）。
 # 2026-12-18 起因 裤佬源自带的 epg.112114.xyz 台标域名整台不可达（TCP 80/443 超时）；
@@ -91,10 +95,14 @@ def load_epg_ids():
 
 
 def keep_group(g):
-    """只留 央卫视频道 / 各省频道（🇨🇳XX频道） / 🍟ITV[移动]。"""
+    """只留 央卫视频道 / 各省频道（🇨🇳XX频道） / ITV[移动]。
+
+    ITV 组名兼容旧上游 🍟ITV[移动] 与新上游 ✴️ITV直播[移动]；
+    ✴️NewTV直播[移动] / ✴️内网直播[移动] / ✴️咪视界直播[移动] 不含 ITV，仍被剔除。
+    """
     if '央卫视频道' in g:
         return True
-    if 'ITV[移动]' in g:
+    if 'ITV' in g and '[移动]' in g:
         return True
     if g.startswith('🇨🇳') and g.endswith('频道'):
         return True
@@ -152,6 +160,9 @@ def resolve_tid(name, ids):
 def build(out_path, min_entries):
     log('下载 裤佬 源：%s' % SOURCE_URL)
     raw = fetch_bytes(SOURCE_URL, tries=3, timeout=90)
+    if not raw:
+        log('  ⚠ gh-proxy 不可达，回退直连 GitHub raw')
+        raw = fetch_bytes(SOURCE_FALLBACK, tries=2, timeout=90)
     if not raw:
         log('::error::裤佬源下载失败')
         return 3

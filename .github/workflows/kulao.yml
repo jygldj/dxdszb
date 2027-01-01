@@ -1,10 +1,10 @@
-name: CCTV Live (裤佬源)
+name: Kulao Live (裤佬源)
 
-# 【2026-12-18 换源：换成「裤佬」】
-#   上游：https://iptv.445569.xyz/live.m3u（地址见仓库 资料夹/裤佬.txt）
-#   只要三块：🇨🇳央卫视频道 + 🇨🇳各省频道（🇨🇳××频道）+ 🍟ITV[移动]
+# 【2027-01-01 换源：旧上游 iptv.445569.xyz 失效，改用裤佬 GitHub 仓库 mhmdxahmd/mafly】
+#   上游：https://gh-proxy.org/https://raw.githubusercontent.com/mhmdxahmd/mafly/refs/heads/main/MAfly1/mafly.m3u
+#   只要三块：🇨🇳央卫视频道 + 🇨🇳各省频道（🇨🇳××频道）+ ITV[移动]（兼容 🍟ITV[移动] / ✴️ITV直播[移动]）
 #   其它分组全部剔除（港澳台/香港/虎牙/斗鱼/抖音/Twitch/YY/TikTok/酷狗/
-#   🍟NewTV[移动]、🍟内网[移动]、🍟BestTV[移动]、🍟咪视界[*]、
+#   ✴️NewTV直播[移动]、✴️内网直播[移动]、✴️咪视界直播[移动]、
 #   体育/赛事回放/影视/动漫/少儿/音乐/收藏/日韩美/澳门/澳女篮/TG 频道 …）。
 #   分组标题沿用源原文（含 emoji）；tvg-id 对齐 dx-epg（dx-epg.pages.dev/epg.gz）。
 #
@@ -13,7 +13,7 @@ name: CCTV Live (裤佬源)
 #   裤佬源基本稳定（以前用过），一天一更即可。
 #
 # 【失败保护】
-#   上游下载失败 / 产物不是 m3u / 条目数 < 500 → 恢复上一份 cctv.m3u，不写盘。
+#   上游下载失败 / 产物不是 m3u / 条目数 < 500 → 恢复上一份 kulao.m3u，不写盘。
 
 on:
   schedule:
@@ -22,7 +22,7 @@ on:
 
 jobs:
   fetch:
-    name: 裤佬直播源 → cctv.m3u
+    name: 裤佬源(mafly) → kulao.m3u
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -39,31 +39,31 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 生成 cctv.m3u（裤佬源 · 央卫 + 各省 + ITV移动）
+      - name: 生成 kulao.m3u（裤佬 mafly 源 · 央卫 + 各省 + ITV移动）
         id: build
         run: |
           set -e
-          if [ -f cctv.m3u ]; then cp cctv.m3u cctv.m3u.bak; fi
+          if [ -f kulao.m3u ]; then cp kulao.m3u kulao.m3u.bak; fi
 
-          python3 .github/scripts/build_cctv_kulao.py --out cctv.m3u.new
-          mv cctv.m3u.new cctv.m3u
+          python3 .github/scripts/build_cctv_kulao.py --out kulao.m3u.new
+          mv kulao.m3u.new kulao.m3u
 
           # 产物校验
-          if [ ! -s cctv.m3u ] || ! grep -q '^#EXTM3U' cctv.m3u; then
-            echo "::error::cctv.m3u 产物不合格，恢复备份"
-            if [ -f cctv.m3u.bak ]; then cp cctv.m3u.bak cctv.m3u; fi
+          if [ ! -s kulao.m3u ] || ! grep -q '^#EXTM3U' kulao.m3u; then
+            echo "::error::kulao.m3u 产物不合格，恢复备份"
+            if [ -f kulao.m3u.bak ]; then cp kulao.m3u.bak kulao.m3u; fi
             echo "changed=false" >> $GITHUB_OUTPUT
             exit 0
           fi
-          NCH=$(grep -c '^#EXTINF' cctv.m3u || true)
+          NCH=$(grep -c '^#EXTINF' kulao.m3u || true)
           echo "条目数: ${NCH}"
           if [ "${NCH:-0}" -lt 500 ]; then
             echo "::error::条目数 ${NCH} 过少，视为上游异常，恢复备份"
-            if [ -f cctv.m3u.bak ]; then cp cctv.m3u.bak cctv.m3u; fi
+            if [ -f kulao.m3u.bak ]; then cp kulao.m3u.bak kulao.m3u; fi
             echo "changed=false" >> $GITHUB_OUTPUT
             exit 0
           fi
-          rm -f cctv.m3u.bak
+          rm -f kulao.m3u.bak
           echo "changed=true" >> $GITHUB_OUTPUT
 
       - name: 结果摘要
@@ -75,7 +75,7 @@ jobs:
             echo "| 项 | 值 |"
             echo "|---|---|"
           } >> $GITHUB_STEP_SUMMARY
-          f="cctv.m3u"
+          f="kulao.m3u"
           if [ -f "$f" ]; then
             sz=$(wc -c < "$f")
             cnt=$(grep -c '^#EXTINF' "$f" || true)
@@ -100,7 +100,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add cctv.m3u
+          git add kulao.m3u
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
@@ -109,5 +109,5 @@ jobs:
 
           # 注意：提交信息切勿加 [skip ci] —— Cloudflare Pages 会据此跳过构建、
           # 导致站点不更新（此前 live.m3u 曾因此不部署）。
-          git commit -m "chore: auto refresh cctv live sources"
+          git commit -m "chore: auto refresh kulao live sources"
           git push

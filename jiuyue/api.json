@@ -926,7 +926,7 @@
       "type": 0,
       "url": "https://dxdszb.pages.dev/itv.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
-      "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -943,7 +943,7 @@
       "type": 1,
       "url": "https://dxdszb.pages.dev/dxds.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
-      "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
@@ -964,9 +964,9 @@
       "timeout": 10
     },
     {
-      "name": "📡道玄cctv",
+      "name": "📡kulao直播",
       "type": 1,
-      "url": "https://dxdszb.pages.dev/cctv.m3u",
+      "url": "https://dxdszb.pages.dev/kulao.m3u",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
       "playerType": 2,
       "timeout": 10

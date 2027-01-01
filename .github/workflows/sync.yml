@@ -23,7 +23,7 @@ on:
       - main
     paths-ignore:
       - 'live.m3u'
-      - 'cctv.m3u'
+      - 'kulao.m3u'
 
 jobs:
   sync:
