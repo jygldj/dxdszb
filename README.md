@@ -9,7 +9,7 @@
 | 文件 | CDN 地址 | 内容 | 来源 / 更新方式 |
 |---|---|---|---|
 | `live.m3u` | https://dxdszb.pages.dev/live.m3u | 央视 19 台 + 卫视 37 台（54 台 / 159 条）<br>shangyan 直链 50 台 + best-fan | Actions 每 6 小时（`sync.yml`） |
-| `kulao.m3u` | https://dxdszb.pages.dev/kulao.m3u | **裤佬源**：🇨🇳央卫视频道 + 🇨🇳各省频道 + ✴️ITV直播[移动]<br>33 组 / 1227 条 | Actions 每天一次（`kulao.yml`） |
+| `kulao.m3u` | https://dxdszb.pages.dev/kulao.m3u | **裤佬源**：🇨🇳央卫视频道 + 🇨🇳各省频道 + ✴️ITV直播[移动]<br>33 组 / 1227 条 | Actions 自动（`kulao.yml`：每日 cron + Sync 完成后联动） |
 | `dxds.txt` | https://dxdszb.pages.dev/dxds.txt | 「日后」聚合直播源（txt，`#genre#` 分组） | 人工维护，UTF-8 无 BOM / CRLF |
 | `radio.m3u` | https://dxdszb.pages.dev/radio.m3u | 广播电台直播列表（EPG 指向 `radio.gz`） | 人工维护 |
 | `jiuyue/api.json` | https://dxdszb.pages.dev/jiuyue/api.json | TVBox 九月接口（点播 + 直播，含 `py/` `js/` `jar/`） | 人工维护，改后 push 生效 |
@@ -61,7 +61,7 @@
 | Workflow | cron（UTC） | 产物 | 说明 |
 |---|---|---|---|
 | `sync.yml` | `40 */6 * * *` | `live.m3u` | 每 6 小时；push 到 main 也触发（`paths-ignore` 排除产物自身，避免自触发死循环） |
-| `kulao.yml` | `17 3 * * *` | `kulao.m3u` | 每天一次（UTC 03:17 = 北京 11:17） |
+| `kulao.yml` | `17 3 * * *` | `kulao.m3u` | 每天一次（UTC 03:17 = 北京 11:17，GitHub 常延迟约 7h）+ `Sync Live Sources` 完成后联动（每 6 小时兜底）；上游内容不变时不提交 |
 
 共同的**失败保护**：
 

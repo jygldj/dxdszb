@@ -8,9 +8,13 @@ name: Kulao Live (裤佬源)
 #   体育/赛事回放/影视/动漫/少儿/音乐/收藏/日韩美/澳门/澳女篮/TG 频道 …）。
 #   分组标题沿用源原文（含 emoji）；tvg-id 对齐 dx-epg（dx-epg.pages.dev/epg.gz）。
 #
-# 【频率：每天一次】
-#   cron '17 3 * * *'（UTC）= 北京时间 11:17。
-#   裤佬源基本稳定（以前用过），一天一更即可。
+# 【触发：两条保险】
+#   1) schedule '17 3 * * *'（UTC）= 北京时间 11:17。实测 GitHub 会延迟约 7 小时
+#      （历史多在 10:11~11:20 UTC = 北京 18:11~19:20 才真正跑），所以不能只靠它。
+#   2) workflow_run：Sync Live Sources（每 6 小时一次，触发稳定）跑完后联动执行，
+#      上游真有变化时最迟 6 小时内就会同步；schedule 仍保留作为独立兜底。
+#   注：上游 MAfly1/mafly.m3u 是手动上传的静态文件（2026-12-28 后未再变），
+#      内容不变时产物逐字节一致，git 无 diff → 正常输出 "No changes to commit"。
 #
 # 【失败保护】
 #   上游下载失败 / 产物不是 m3u / 条目数 < 500 → 恢复上一份 kulao.m3u，不写盘。
@@ -18,11 +22,21 @@ name: Kulao Live (裤佬源)
 on:
   schedule:
     - cron: '17 3 * * *'
+  workflow_run:
+    workflows: ["Sync Live Sources"]
+    types: [completed]
   workflow_dispatch:
+
+# 防止 cron 与 workflow_run 同时触发时 git push 竞争
+concurrency:
+  group: kulao-live
+  cancel-in-progress: false
 
 jobs:
   fetch:
     name: 裤佬源(mafly) → kulao.m3u
+    # workflow_run 只在 Sync 成功时联动；其它触发（schedule/dispatch）无条件执行
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -103,7 +117,7 @@ jobs:
           git add kulao.m3u
 
           if git diff --cached --quiet; then
-            echo "No changes to commit."
+            echo "上游内容与已提交的 kulao.m3u 完全一致，无需提交（正常状态，不是失败）。"
             exit 0
           fi
 
