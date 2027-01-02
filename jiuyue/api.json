@@ -161,22 +161,36 @@
       "playerType": 2
     },
     {
-      "key": "天鹅",
-      "name": "天鹅 | APP",
+      "key": "师兄",
+      "name": "师兄 • APP",
       "type": 3,
-      "api": "csp_AppTe",
+      "api": "csp_AppV7",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0
+      "changeable": 1,
+      "ext": {
+        "host": "http://1.tianhongzhen.com/ndsx.php",
+        "version": "4.0.6",
+        "version_number": "4006",
+        "pk_id": "com.qdsj.zxt.hzjc",
+        "build_time": "1790053427039",
+        "sign_md5": "56a4bb80bd67422e9c5b48f003d445c8",
+        "apk_length": "59954699",
+        "platform": "",
+        "platform_version": "TP1A.220624.014",
+        "user_agent": "Dart/3.11 (dart:io)"
+      }
     },
     {
-      "key": "看么",
-      "name": "看么 • APP",
+      "name": "☀师兄🔹秒播",
+      "key": "AppV7Dsx",
       "type": 3,
-      "api": "csp_KanJuMe",
+      "api": "csp_AppV7Amns",
+      "jar": "./kjtw.jar",
       "searchable": 1,
       "quickSearch": 1,
-      "filterable": 0
+      "changeable": 1,
+      "ext": "AppV7Dsx"
     },
     {
       "key": "py_瓜子影视",
@@ -188,6 +202,72 @@
       "quickSearch": 1,
       "filterable": 1,
       "playerType": 2
+    },
+    {
+      "name": "☀呱子🔹影拭",
+      "key": "Guazi",
+      "type": 3,
+      "api": "csp_GuaziAmns",
+      "jar": "./kjtw.jar",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Guazi"
+    },
+    {
+      "name": "☀星夜🔹秒播",
+      "key": "AppV7Xy",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "jar": "./kjtw.jar",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Xy"
+    },
+    {
+      "name": "☀织锦🔹秒播",
+      "key": "AppV7Zjdr",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "jar": "./kjtw.jar",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Zjdr"
+    },
+    {
+      "name": "☀自建🔹秒播",
+      "key": "AppV7Mtq",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "jar": "./kjtw.jar",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Mtq"
+    },
+    {
+      "name": "☀牛马🔹秒播",
+      "key": "AppV7Xnm",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "jar": "./kjtw.jar",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Xnm"
+    },
+    {
+      "name": "☀小猪🔹秒播",
+      "key": "AppV7Fz",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "jar": "./kjtw.jar",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Fz"
     },
     {
       "key": "移动",
@@ -246,8 +326,7 @@
       "changeable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "playerType": 2
-,
+      "playerType": 2,
       "ext": {
         "appName": "小苹果",
         "publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCduNEnfxGaLuQRk5ABzXHhPV43zi00sCHjLo8BYc+Wi6xXm2b4v0i28Sq4WlNCKhseft9fz8kO/qLr6/022o1RcuOU7e4GFL3U9WnNODwRBYSYWd+K8nqpI/tAUDmZEBGRWqjrc7x6aMl3A+xpnWkLbPCLsuhbuuUE3tv09oeOpwIDAQAB",
@@ -415,12 +494,12 @@
       "filterable": 1,
       "playerType": 2
     },
-       {
-            "key": "咕噜1080p.py",
-            "name": "py咕噜1080",
-            "type": 3,
-            "api": "./py/咕噜1080p.py"
-        },
+    {
+      "key": "咕噜1080p.py",
+      "name": "py咕噜1080",
+      "type": 3,
+      "api": "./py/咕噜1080p.py"
+    },
     {
       "key": "咕噜",
       "name": "咕噜 • APP",
@@ -502,19 +581,19 @@
       "type": 3,
       "api": "csp_Duboku"
     },
-        {
-            "key": "py_金牌",
-            "name": "📱金牌ᵖʸ｜APP",
-            "type": 3,
-            "api": "./py/金牌影视.py",
-            "style": {
-                "type": "rect",
-                "ratio": 1
-            },
-            "ext": {
-                "site": "https://www.hkybqufgh.com,https://www.sizhengxt.com,https://www.sizhengxt.com"
-            }
-        },
+    {
+      "key": "py_金牌",
+      "name": "📱金牌ᵖʸ｜APP",
+      "type": 3,
+      "api": "./py/金牌影视.py",
+      "style": {
+        "type": "rect",
+        "ratio": 1
+      },
+      "ext": {
+        "site": "https://www.hkybqufgh.com,https://www.sizhengxt.com,https://www.sizhengxt.com"
+      }
+    },
     {
       "key": "金牌影视",
       "name": "🧿金牌｜蓝光秒播",
@@ -677,24 +756,6 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
-    },
-    {
-      "key": "师兄",
-      "name": "师兄 • APP",
-      "type": 3,
-      "api": "csp_AppV7",
-      "ext": {
-        "host": "http://appp.dsx.ac/ndsx.php",
-        "version": "4.0.6",
-        "version_number": "4006",
-        "pk_id": "com.qdsj.zxt.hzjc",
-        "build_time": "1790053427039",
-        "sign_md5": "56a4bb80bd67422e9c5b48f003d445c8",
-        "apk_length": "59954699",
-        "platform": "",
-        "platform_version": "TP1A.220624.014",
-        "user_agent": "Dart/3.11 (dart:io)"
-      }
     },
     {
       "key": "星辰影视",
@@ -961,7 +1022,7 @@
       "type": 1,
       "url": "http://www.52top.com.cn:678/downloads/migu.txt",
       "epg": "https://dx-epg.pages.dev/epg/{date}/{name}.json",
-       "logo": "https://dxdszb.pages.dev/logo/{name}.png",
+      "logo": "https://dxdszb.pages.dev/logo/{name}.png",
       "playerType": 2,
       "timeout": 10
     },
